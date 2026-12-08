@@ -1,0 +1,4 @@
+<Solution>
+    <Project Path="src/SkyCD.Plugin.Feature.LicenseInventory/SkyCD.Plugin.Feature.LicenseInventory.csproj" />
+    <Project Path="tests/SkyCD.Plugin.Feature.LicenseInventory.Tests/SkyCD.Plugin.Feature.LicenseInventory.Tests.csproj" />
+</Solution>
