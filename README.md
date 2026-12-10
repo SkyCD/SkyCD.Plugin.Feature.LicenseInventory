@@ -3,9 +3,10 @@
 A SkyCD plugin that imports, lists, and exports software license and subscription
 records. It keeps the inventory in a local `accounts.json` file.
 
-Install **Software License Inventory** from the SkyCD Marketplace. To import
-records with `sync`, also install and enable a provider implementing the
-`IAccountSyncProvider` capability.
+Install **Software License Inventory** from the SkyCD Marketplace. Use `sync`
+with a JSON file and a provider ID of your choice. Each record includes a
+`product` and may include `seats`, `expiresUtc`, `renewsUtc`, or `notes`.
+A record with `renewsUtc` or `"kind": "subscription"` is a subscription.
 
 ```sh
 skycd sync <provider-id> --from records.json
