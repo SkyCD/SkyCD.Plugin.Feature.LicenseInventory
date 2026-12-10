@@ -184,8 +184,8 @@ public sealed class AccountsCommandTests : IDisposable
         public string ProviderId => "testlicenses";
         public string DisplayName => "Test licenses";
 
-        public IReadOnlyList<LicenseRecord> NormalizeLicenses(IEnumerable<ImportedAccountRow> rows) =>
-            (rows ?? []).Select(row => new LicenseRecord
+        public IReadOnlyList<SkyCD.SDK.Capabilities.Accounts.LicenseRecord> NormalizeLicenses(IEnumerable<ImportedAccountRow> rows) =>
+            (rows ?? []).Select(row => new SkyCD.SDK.Capabilities.Accounts.LicenseRecord
             {
                 Id = AccountNormalization.BuildId(ProviderId, "license", row.Product ?? string.Empty),
                 Provider = ProviderId,
@@ -195,7 +195,7 @@ public sealed class AccountsCommandTests : IDisposable
                 Notes = string.IsNullOrWhiteSpace(row.Notes) ? null : row.Notes.Trim()
             }).ToList();
 
-        public IReadOnlyList<SubscriptionRecord> NormalizeSubscriptions(IEnumerable<ImportedAccountRow> rows) => [];
+        public IReadOnlyList<SkyCD.SDK.Capabilities.Accounts.SubscriptionRecord> NormalizeSubscriptions(IEnumerable<ImportedAccountRow> rows) => [];
     }
 
     private sealed class SubscriptionProvider : IAccountSyncProvider
@@ -207,10 +207,10 @@ public sealed class AccountsCommandTests : IDisposable
         public string ProviderId => "testsubscriptions";
         public string DisplayName => "Test subscriptions";
 
-        public IReadOnlyList<LicenseRecord> NormalizeLicenses(IEnumerable<ImportedAccountRow> rows) => [];
+        public IReadOnlyList<SkyCD.SDK.Capabilities.Accounts.LicenseRecord> NormalizeLicenses(IEnumerable<ImportedAccountRow> rows) => [];
 
-        public IReadOnlyList<SubscriptionRecord> NormalizeSubscriptions(IEnumerable<ImportedAccountRow> rows) =>
-            (rows ?? []).Select(row => new SubscriptionRecord
+        public IReadOnlyList<SkyCD.SDK.Capabilities.Accounts.SubscriptionRecord> NormalizeSubscriptions(IEnumerable<ImportedAccountRow> rows) =>
+            (rows ?? []).Select(row => new SkyCD.SDK.Capabilities.Accounts.SubscriptionRecord
             {
                 Id = AccountNormalization.BuildId(ProviderId, "subscription", row.Product ?? string.Empty),
                 Provider = ProviderId,

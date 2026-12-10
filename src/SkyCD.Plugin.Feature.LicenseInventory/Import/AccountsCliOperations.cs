@@ -4,7 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Accounts;
+using IAccountSyncProvider = SkyCD.SDK.Capabilities.Accounts.IAccountSyncProvider;
+using ImportedAccountRow = SkyCD.SDK.Capabilities.Accounts.ImportedAccountRow;
 using SkyCD.Plugin.Feature.LicenseInventory.Models;
 
 namespace SkyCD.Plugin.Feature.LicenseInventory.Import;
@@ -72,8 +73,24 @@ public static class AccountsCliOperations
             }
         }
 
-        var licenses = provider.NormalizeLicenses(imported);
-        var subscriptions = provider.NormalizeSubscriptions(imported);
+        var licenses = provider.NormalizeLicenses(imported).Select(record => new LicenseRecord
+        {
+            Id = record.Id,
+            Provider = record.Provider,
+            Product = record.Product,
+            Seats = record.Seats,
+            ExpiresUtc = record.ExpiresUtc,
+            Notes = record.Notes,
+        });
+        var subscriptions = provider.NormalizeSubscriptions(imported).Select(record => new SubscriptionRecord
+        {
+            Id = record.Id,
+            Provider = record.Provider,
+            Product = record.Product,
+            Seats = record.Seats,
+            RenewsUtc = record.RenewsUtc,
+            Notes = record.Notes,
+        });
         var (added, updated) = store.Upsert(data, licenses, subscriptions);
         data.LastSyncedUtcByProvider[provider.ProviderId] = DateTimeOffset.UtcNow.ToString("o");
 
