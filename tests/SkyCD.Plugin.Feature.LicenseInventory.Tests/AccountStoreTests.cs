@@ -1,4 +1,3 @@
-using SkyCD.SDK.Capabilities.Accounts;
 using System;
 using System.IO;
 using Xunit;
@@ -51,6 +50,41 @@ public sealed class AccountStoreTests
         Assert.Equal(2, license.Seats);
         var subscription = Assert.Single(reloaded.Subscriptions);
         Assert.Equal("HQ", subscription.Notes);
+    }
+
+    [Fact]
+    public void LoadAndSavePreserveVersionOneInventoryFields()
+    {
+        using var workspace = new TestWorkspace();
+        var path = workspace.GetPath("accounts.json");
+        File.WriteAllText(path, """
+            {
+              "version": 1,
+              "licenses": [
+                {"id":"studio:license:editor","provider":"studio","product":"Editor","seats":2,"expiresUtc":"2030-01-01T00:00:00+00:00","notes":"Original purchase"}
+              ],
+              "subscriptions": [
+                {"id":"studio:subscription:hosting","provider":"studio","product":"Hosting","seats":3,"renewsUtc":"2030-06-01T00:00:00+00:00"}
+              ],
+              "lastSyncedUtcByProvider":{"studio":"2026-01-01T00:00:00Z"}
+            }
+            """);
+        var store = new AccountStore(path);
+
+        var data = store.Load();
+        store.Save(data);
+        var reloaded = store.Load();
+
+        Assert.Equal(1, reloaded.Version);
+        var license = Assert.Single(reloaded.Licenses);
+        Assert.Equal("studio:license:editor", license.Id);
+        Assert.Equal("Original purchase", license.Notes);
+        Assert.Equal(new DateTimeOffset(2030, 1, 1, 0, 0, 0, TimeSpan.Zero), license.ExpiresUtc);
+        var subscription = Assert.Single(reloaded.Subscriptions);
+        Assert.Equal("studio:subscription:hosting", subscription.Id);
+        Assert.Equal(3, subscription.Seats);
+        Assert.Equal(new DateTimeOffset(2030, 6, 1, 0, 0, 0, TimeSpan.Zero), subscription.RenewsUtc);
+        Assert.Equal("2026-01-01T00:00:00Z", reloaded.LastSyncedUtcByProvider["studio"]);
     }
 
     [Fact]

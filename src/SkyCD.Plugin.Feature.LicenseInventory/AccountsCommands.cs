@@ -1,20 +1,15 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using CommandDotNet;
 using SkyCD.SDK.Capabilities.Cli;
-using SkyCD.SDK.Capabilities.Accounts;
 using SkyCD.Plugin.Feature.LicenseInventory.Import;
 
 namespace SkyCD.Plugin.Feature.LicenseInventory;
 
-[Command("sync", Description = "Sync licenses and subscriptions from an account provider or an import file.")]
-public sealed class AccountsSyncCommand : ICliPluginCapability, ISupportsJsonOutput, IAccountSyncProviderConsumer
+[Command("sync", Description = "Import licenses and subscriptions from a JSON file.")]
+public sealed class AccountsSyncCommand : ICliPluginCapability, ISupportsJsonOutput
 {
     public bool JsonOutput { get; set; }
-
-    public IReadOnlyList<IAccountSyncProvider> Providers { get; set; } = [];
 
     [DefaultCommand]
     public async Task<int> Execute(
@@ -22,18 +17,14 @@ public sealed class AccountsSyncCommand : ICliPluginCapability, ISupportsJsonOut
         [Option("from")] string? fromFile = null,
         [Option("store")] string? storePath = null)
     {
-        var matches = Providers.Where(provider =>
-            string.Equals(provider.ProviderId, providerId, StringComparison.OrdinalIgnoreCase)).ToArray();
-        if (matches.Length != 1)
+        if (string.IsNullOrWhiteSpace(fromFile))
         {
-            await Console.Error.WriteLineAsync(matches.Length == 0
-                ? $"Account provider '{providerId}' is not installed or enabled. Available providers: {string.Join(", ", Providers.Select(provider => provider.ProviderId).OrderBy(id => id, StringComparer.OrdinalIgnoreCase))}."
-                : $"Multiple installed account plugins declare provider ID '{providerId}'. Disable the conflicting plugin.");
+            await Console.Error.WriteLineAsync("Specify a JSON import file with --from.");
             return 2;
         }
 
         return await AccountsCliOperations.SyncAsync(
-            matches[0], fromFile, storePath, JsonOutput, Console.Out, Console.Error);
+            providerId, fromFile, storePath, JsonOutput, Console.Out, Console.Error);
     }
 }
 

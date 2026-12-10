@@ -1,4 +1,3 @@
-using SkyCD.SDK.Capabilities.Accounts;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -35,7 +34,7 @@ public sealed class AccountsCommandTests : IDisposable
             """);
 
         var (exitCode, output) = await RunAsync(() =>
-            new AccountsSyncCommand { Providers = [new LicenseProvider()] }.Execute("testlicenses", fromFile: importPath, storePath: storePath));
+            new AccountsSyncCommand().Execute("testlicenses", fromFile: importPath, storePath: storePath));
 
         Assert.Equal(0, exitCode);
         Assert.Contains("2 added", output, StringComparison.Ordinal);
@@ -51,9 +50,11 @@ public sealed class AccountsCommandTests : IDisposable
     {
         var directory = workspace.Root;
         var storePath = Path.Combine(directory, "accounts.json");
-        var command = new AccountsSyncCommand { JsonOutput = true, Providers = [new LicenseProvider()] };
+        var command = new AccountsSyncCommand { JsonOutput = true };
 
-        var (exitCode, output) = await RunAsync(() => command.Execute("testlicenses", storePath: storePath));
+        var importPath = Path.Combine(directory, "empty.json");
+        await File.WriteAllTextAsync(importPath, "[]");
+        var (exitCode, output) = await RunAsync(() => command.Execute("testlicenses", importPath, storePath));
 
         Assert.Equal(0, exitCode);
         using var document = JsonDocument.Parse(output);
@@ -64,7 +65,7 @@ public sealed class AccountsCommandTests : IDisposable
     [Fact]
     public async Task Sync_MissingImportFile_ReturnsInvalidArguments()
     {
-        var (exitCode, _) = await RunAsync(() => new AccountsSyncCommand { Providers = [new LicenseProvider()] }.Execute("testlicenses",
+        var (exitCode, _) = await RunAsync(() => new AccountsSyncCommand().Execute("testlicenses",
             fromFile: Path.Combine(workspace.Root, "missing.json"),
             storePath: Path.Combine(workspace.Root, "accounts.json")));
         Assert.Equal(2, exitCode);
@@ -77,7 +78,7 @@ public sealed class AccountsCommandTests : IDisposable
         var importPath = Path.Combine(directory, "bad.json");
         await File.WriteAllTextAsync(importPath, """[{ "seats": 1 }]""");
 
-        var (exitCode, _) = await RunAsync(() => new AccountsSyncCommand { Providers = [new LicenseProvider()] }.Execute("testlicenses",
+        var (exitCode, _) = await RunAsync(() => new AccountsSyncCommand().Execute("testlicenses",
             fromFile: importPath,
             storePath: Path.Combine(directory, "accounts.json")));
         Assert.Equal(2, exitCode);
@@ -145,11 +146,11 @@ public sealed class AccountsCommandTests : IDisposable
         await File.WriteAllTextAsync(importPath, """
             [{ "product": "IntelliJ IDEA Ultimate", "seats": 1, "expiresUtc": "2030-01-01T00:00:00Z" }]
             """);
-        await new AccountsSyncCommand { Providers = [new LicenseProvider()] }.Execute("testlicenses", fromFile: importPath, storePath: storePath);
+        await new AccountsSyncCommand().Execute("testlicenses", fromFile: importPath, storePath: storePath);
         await File.WriteAllTextAsync(importPath, """
             [{ "product": "Microsoft 365 E5", "seats": 5, "renewsUtc": "2030-06-01T00:00:00Z" }]
             """);
-        await new AccountsSyncCommand { Providers = [new SubscriptionProvider()] }.Execute("testsubscriptions", fromFile: importPath, storePath: storePath);
+        await new AccountsSyncCommand().Execute("testsubscriptions", fromFile: importPath, storePath: storePath);
         return storePath;
     }
 
@@ -173,51 +174,5 @@ public sealed class AccountsCommandTests : IDisposable
             Console.SetOut(previousOut);
             Console.SetError(previousError);
         }
-    }
-
-    private sealed class LicenseProvider : IAccountSyncProvider
-    {
-        internal LicenseProvider()
-        {
-        }
-
-        public string ProviderId => "testlicenses";
-        public string DisplayName => "Test licenses";
-
-        public IReadOnlyList<LicenseRecord> NormalizeLicenses(IEnumerable<ImportedAccountRow> rows) =>
-            (rows ?? []).Select(row => new LicenseRecord
-            {
-                Id = AccountNormalization.BuildId(ProviderId, "license", row.Product ?? string.Empty),
-                Provider = ProviderId,
-                Product = row.Product!,
-                Seats = Math.Max(0, row.Seats),
-                ExpiresUtc = row.ExpiresUtc,
-                Notes = string.IsNullOrWhiteSpace(row.Notes) ? null : row.Notes.Trim()
-            }).ToList();
-
-        public IReadOnlyList<SubscriptionRecord> NormalizeSubscriptions(IEnumerable<ImportedAccountRow> rows) => [];
-    }
-
-    private sealed class SubscriptionProvider : IAccountSyncProvider
-    {
-        internal SubscriptionProvider()
-        {
-        }
-
-        public string ProviderId => "testsubscriptions";
-        public string DisplayName => "Test subscriptions";
-
-        public IReadOnlyList<LicenseRecord> NormalizeLicenses(IEnumerable<ImportedAccountRow> rows) => [];
-
-        public IReadOnlyList<SubscriptionRecord> NormalizeSubscriptions(IEnumerable<ImportedAccountRow> rows) =>
-            (rows ?? []).Select(row => new SubscriptionRecord
-            {
-                Id = AccountNormalization.BuildId(ProviderId, "subscription", row.Product ?? string.Empty),
-                Provider = ProviderId,
-                Product = row.Product!,
-                Seats = Math.Max(0, row.Seats),
-                RenewsUtc = row.RenewsUtc,
-                Notes = string.IsNullOrWhiteSpace(row.Notes) ? null : row.Notes.Trim()
-            }).ToList();
     }
 }

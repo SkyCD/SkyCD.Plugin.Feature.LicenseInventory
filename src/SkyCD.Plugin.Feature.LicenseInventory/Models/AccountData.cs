@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using SkyCD.SDK.Capabilities.Accounts;
 
 namespace SkyCD.Plugin.Feature.LicenseInventory.Models;
 

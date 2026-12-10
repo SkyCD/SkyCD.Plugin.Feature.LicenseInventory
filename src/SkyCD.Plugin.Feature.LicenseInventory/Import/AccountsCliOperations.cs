@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Accounts;
 using SkyCD.Plugin.Feature.LicenseInventory.Models;
 
 namespace SkyCD.Plugin.Feature.LicenseInventory.Import;
@@ -30,11 +29,11 @@ public static class AccountsCliOperations
         string.IsNullOrWhiteSpace(storePath) ? AccountStore.DefaultPath() : storePath;
 
     /// <summary>
-    /// Runs a provider sync: optionally imports records, normalizes, dedupes and persists.
+    /// Imports and normalizes inventory records for the specified provider.
     /// </summary>
     public static async Task<int> SyncAsync(
-        IAccountSyncProvider provider,
-        string? fromFile,
+        string providerId,
+        string fromFile,
         string? storePath,
         bool jsonOutput,
         TextWriter stdout,
@@ -52,30 +51,43 @@ public static class AccountsCliOperations
             return 3;
         }
 
-        var imported = new List<ImportedAccountRow>();
-        if (!string.IsNullOrWhiteSpace(fromFile))
+        if (!File.Exists(fromFile))
         {
-            if (!File.Exists(fromFile))
-            {
-                await stderr.WriteLineAsync($"Import file not found: {fromFile}");
-                return 2;
-            }
-
-            try
-            {
-                imported = await ReadImportFileAsync(fromFile);
-            }
-            catch (Exception exception)
-            {
-                await stderr.WriteLineAsync($"Cannot import '{fromFile}': {exception.Message}");
-                return 2;
-            }
+            await stderr.WriteLineAsync($"Import file not found: {fromFile}");
+            return 2;
         }
 
-        var licenses = provider.NormalizeLicenses(imported);
-        var subscriptions = provider.NormalizeSubscriptions(imported);
+        List<ImportedAccountRow> imported;
+        try
+        {
+            imported = await ReadImportFileAsync(fromFile);
+        }
+        catch (Exception exception)
+        {
+            await stderr.WriteLineAsync($"Cannot import '{fromFile}': {exception.Message}");
+            return 2;
+        }
+
+        var licenses = imported.Where(row => !row.IsSubscription).Select(row => new LicenseRecord
+        {
+            Id = MakeId(providerId, "license", row.Product!),
+            Provider = providerId,
+            Product = row.Product!.Trim(),
+            Seats = row.Seats,
+            ExpiresUtc = row.ExpiresUtc,
+            Notes = string.IsNullOrWhiteSpace(row.Notes) ? null : row.Notes.Trim()
+        });
+        var subscriptions = imported.Where(row => row.IsSubscription).Select(row => new SubscriptionRecord
+        {
+            Id = MakeId(providerId, "subscription", row.Product!),
+            Provider = providerId,
+            Product = row.Product!.Trim(),
+            Seats = row.Seats,
+            RenewsUtc = row.RenewsUtc,
+            Notes = string.IsNullOrWhiteSpace(row.Notes) ? null : row.Notes.Trim()
+        });
         var (added, updated) = store.Upsert(data, licenses, subscriptions);
-        data.LastSyncedUtcByProvider[provider.ProviderId] = DateTimeOffset.UtcNow.ToString("o");
+        data.LastSyncedUtcByProvider[providerId] = DateTimeOffset.UtcNow.ToString("o");
 
         try
         {
@@ -91,20 +103,20 @@ public static class AccountsCliOperations
         {
             await stdout.WriteLineAsync(JsonSerializer.Serialize(new
             {
-                command = $"sync {provider.ProviderId}",
-                provider = provider.ProviderId,
+                command = $"sync {providerId}",
+                provider = providerId,
                 added,
                 updated,
                 licenses = data.Licenses.Count,
                 subscriptions = data.Subscriptions.Count,
                 store = storePath ?? AccountStore.DefaultPath(),
-                lastSyncedUtc = data.LastSyncedUtcByProvider[provider.ProviderId]
+                lastSyncedUtc = data.LastSyncedUtcByProvider[providerId]
             }, JsonOptions));
         }
         else
         {
             await stdout.WriteLineAsync(
-                $"Synced {provider.DisplayName}: {added} added, {updated} updated " +
+                $"Synced {providerId}: {added} added, {updated} updated " +
                 $"({data.Licenses.Count} licenses, {data.Subscriptions.Count} subscriptions).");
         }
 
@@ -260,6 +272,14 @@ public static class AccountsCliOperations
     private static string FormatDate(DateTimeOffset? value) =>
         value?.ToString("yyyy-MM-dd") ?? "-";
 
+    private static string MakeId(string providerId, string kind, string product)
+    {
+        var normalized = new string(product.Trim().ToLowerInvariant()
+            .Select(character => char.IsLetterOrDigit(character) ? character : '-').ToArray());
+        var slug = string.Join("-", normalized.Split('-', StringSplitOptions.RemoveEmptyEntries));
+        return $"{providerId}:{kind}:{(slug.Length == 0 ? "unnamed" : slug)}";
+    }
+
     private static async Task<List<ImportedAccountRow>> ReadImportFileAsync(string path)
     {
         var json = await File.ReadAllTextAsync(path);
@@ -268,7 +288,7 @@ public static class AccountsCliOperations
 
         foreach (var row in rows)
         {
-            if (string.IsNullOrWhiteSpace(row.Product))
+            if (string.IsNullOrWhiteSpace(row?.Product))
             {
                 throw new InvalidOperationException("Every imported record must set 'product'.");
             }
