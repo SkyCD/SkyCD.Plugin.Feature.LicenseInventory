@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using SkyCD.SDK.Localization;
 using SkyCD.Plugin.Feature.LicenseInventory.Models;
 
 namespace SkyCD.Plugin.Feature.LicenseInventory.Import;
@@ -38,7 +39,8 @@ public static class AccountsCliOperations
         string? storePath,
         bool jsonOutput,
         TextWriter stdout,
-        TextWriter stderr)
+        TextWriter stderr,
+        ITranslationProvider? translations = null)
     {
         var store = new AccountStore(ResolveStorePath(storePath));
         AccountData data;
@@ -48,13 +50,15 @@ public static class AccountsCliOperations
         }
         catch (Exception exception)
         {
-            await stderr.WriteLineAsync($"Cannot load account store: {exception.Message}");
+            await stderr.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.store_load_failed",
+                "Cannot load account store: {0}", exception.Message));
             return 3;
         }
 
         if (!File.Exists(fromFile))
         {
-            await stderr.WriteLineAsync($"Import file not found: {fromFile}");
+            await stderr.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.import_file_missing",
+                "Import file not found: {0}", fromFile));
             return 2;
         }
 
@@ -65,7 +69,8 @@ public static class AccountsCliOperations
         }
         catch (Exception exception)
         {
-            await stderr.WriteLineAsync($"Cannot import '{fromFile}': {exception.Message}");
+            await stderr.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.import_failed",
+                "Cannot import '{0}': {1}", fromFile, LicenseInventoryTranslations.DescribeImportFailure(translations, exception)));
             return 2;
         }
 
@@ -96,7 +101,8 @@ public static class AccountsCliOperations
         }
         catch (Exception exception)
         {
-            await stderr.WriteLineAsync($"Cannot save account store: {exception.Message}");
+            await stderr.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.store_save_failed",
+                "Cannot save account store: {0}", exception.Message));
             return 3;
         }
 
@@ -132,7 +138,8 @@ public static class AccountsCliOperations
         string? storePath,
         bool jsonOutput,
         TextWriter stdout,
-        TextWriter stderr)
+        TextWriter stderr,
+        ITranslationProvider? translations = null)
     {
         AccountData data;
         try
@@ -141,7 +148,8 @@ public static class AccountsCliOperations
         }
         catch (Exception exception)
         {
-            await stderr.WriteLineAsync($"Cannot load account store: {exception.Message}");
+            await stderr.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.store_load_failed",
+                "Cannot load account store: {0}", exception.Message));
             return 3;
         }
 
@@ -198,7 +206,8 @@ public static class AccountsCliOperations
         string? storePath,
         string? outFile,
         TextWriter stdout,
-        TextWriter stderr)
+        TextWriter stderr,
+        ITranslationProvider? translations = null)
     {
         AccountData data;
         try
@@ -207,7 +216,8 @@ public static class AccountsCliOperations
         }
         catch (Exception exception)
         {
-            await stderr.WriteLineAsync($"Cannot load account store: {exception.Message}");
+            await stderr.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.store_load_failed",
+                "Cannot load account store: {0}", exception.Message));
             return 3;
         }
 
@@ -239,7 +249,8 @@ public static class AccountsCliOperations
         }
         catch (Exception exception)
         {
-            await stderr.WriteLineAsync($"Cannot write '{outFile}': {exception.Message}");
+            await stderr.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.export_write_failed",
+                "Cannot write '{0}': {1}", outFile, exception.Message));
             return 3;
         }
 

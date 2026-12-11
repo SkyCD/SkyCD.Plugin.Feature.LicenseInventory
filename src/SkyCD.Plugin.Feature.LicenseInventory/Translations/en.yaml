@@ -1,0 +1,16 @@
+errors:
+  export_write_failed: "Cannot write '{0}': {1}"
+  import_failed: "Cannot import '{0}': {1}"
+  import_file_missing: "Import file not found: {0}"
+  import_file_required: "Specify a JSON import file with --from."
+  store_load_failed: "Cannot load account store: {0}"
+  store_save_failed: "Cannot save account store: {0}"
+exceptions:
+  sky_cd:
+    plugin:
+      feature:
+        license_inventory:
+          exceptions:
+            license_import_array_required_exception: "Import file must contain a JSON array of records."
+            license_import_negative_seats_exception: "Record '{0}' has negative seats."
+            license_import_product_required_exception: "Every imported record must set 'product'."

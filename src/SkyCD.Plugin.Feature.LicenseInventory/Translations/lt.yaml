@@ -1,0 +1,16 @@
+errors:
+  export_write_failed: "Nepavyko įrašyti failo „{0}“: {1}"
+  import_failed: "Nepavyko importuoti failo „{0}“: {1}"
+  import_file_missing: "Importavimo failas nerastas: {0}"
+  import_file_required: "Nurodykite importuotiną JSON failą naudodami --from."
+  store_load_failed: "Nepavyko atverti paskyrų saugyklos: {0}"
+  store_save_failed: "Nepavyko išsaugoti paskyrų saugyklos: {0}"
+exceptions:
+  sky_cd:
+    plugin:
+      feature:
+        license_inventory:
+          exceptions:
+            license_import_array_required_exception: "Importavimo faile turi būti JSON įrašų masyvas."
+            license_import_negative_seats_exception: "Įraše „{0}“ nurodytas neigiamas vietų skaičius."
+            license_import_product_required_exception: "Kiekviename importuojamame įraše būtinas laukas „product“."
