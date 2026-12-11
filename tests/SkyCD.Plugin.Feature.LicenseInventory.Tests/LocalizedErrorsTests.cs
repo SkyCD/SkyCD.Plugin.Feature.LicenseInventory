@@ -1,0 +1,66 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Threading.Tasks;
+using SkyCD.Plugin.Feature.LicenseInventory.Import;
+using SkyCD.SDK.Localization;
+using Xunit;
+
+namespace SkyCD.Plugin.Feature.LicenseInventory.Tests;
+
+public sealed class LocalizedErrorsTests
+{
+    [Fact]
+    public async Task NegativeSeatsDiagnosticKeepsTheProductAndFileNames()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            await File.WriteAllTextAsync(path, """[{ "product": "CAD Standard", "seats": -1 }]""");
+            using var error = new StringWriter();
+            var exitCode = await AccountsCliOperations.SyncAsync("licenses", path, path + ".store", false,
+                TextWriter.Null, error, new LithuanianTranslations());
+
+            Assert.Equal(2, exitCode);
+            Assert.Equal($"Nepavyko importuoti failo „{path}“: Įraše „CAD Standard“ nurodytas neigiamas vietų skaičius.",
+                error.ToString().Trim());
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void CapabilityRegistersEnglishAndLithuanianCatalogs()
+    {
+        var registry = new RecordingRegistry();
+        _ = new LicenseInventoryTranslations(registry);
+
+        var catalog = Assert.IsType<EmbeddedTranslationCatalog>(registry.Catalog);
+        Assert.Equivalent(new[] { "en", "lt" }, catalog.GetSupportedCultures());
+        Assert.Contains("license_import_negative_seats_exception:", catalog.GetCatalog("en"));
+        Assert.Contains("license_import_negative_seats_exception:", catalog.GetCatalog("lt"));
+    }
+
+    private sealed class RecordingRegistry : ITranslationRegistry
+    {
+        public EmbeddedTranslationCatalog? Catalog { get; private set; }
+
+        public void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Catalog = catalog;
+    }
+
+    private sealed class LithuanianTranslations : ITranslationProvider
+    {
+        public IReadOnlyDictionary<string, string> GetTranslations() => new Dictionary<string, string>();
+
+        public string Format(string key, params object[] arguments) => key switch
+        {
+            "errors.import_failed" =>
+                string.Format(CultureInfo.InvariantCulture, "Nepavyko importuoti failo „{0}“: {1}", arguments),
+            "exceptions.sky_cd.plugin.feature.license_inventory.exceptions.license_import_negative_seats_exception" =>
+                string.Format(CultureInfo.InvariantCulture, "Įraše „{0}“ nurodytas neigiamas vietų skaičius.", arguments),
+            _ => key
+        };
+    }
+}

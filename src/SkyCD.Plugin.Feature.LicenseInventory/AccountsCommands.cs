@@ -2,12 +2,13 @@ using System;
 using System.Threading.Tasks;
 using CommandDotNet;
 using SkyCD.SDK.Capabilities.Cli;
+using SkyCD.SDK.Localization;
 using SkyCD.Plugin.Feature.LicenseInventory.Import;
 
 namespace SkyCD.Plugin.Feature.LicenseInventory;
 
 [Command("sync", Description = "Import licenses and subscriptions from a JSON file.")]
-public sealed class AccountsSyncCommand : ICliPluginCapability, ISupportsJsonOutput
+public sealed class AccountsSyncCommand(ITranslationProvider? translations = null) : ICliPluginCapability, ISupportsJsonOutput
 {
     public bool JsonOutput { get; set; }
 
@@ -19,12 +20,12 @@ public sealed class AccountsSyncCommand : ICliPluginCapability, ISupportsJsonOut
     {
         if (string.IsNullOrWhiteSpace(fromFile))
         {
-            await Console.Error.WriteLineAsync("Specify a JSON import file with --from.");
+            await Console.Error.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.import_file_required", "Specify a JSON import file with --from."));
             return 2;
         }
 
         return await AccountsCliOperations.SyncAsync(
-            providerId, fromFile, storePath, JsonOutput, Console.Out, Console.Error);
+            providerId, fromFile, storePath, JsonOutput, Console.Out, Console.Error, translations);
     }
 }
 
@@ -32,10 +33,10 @@ public sealed class AccountsSyncCommand : ICliPluginCapability, ISupportsJsonOut
 /// Plugin-defined <c>list</c> commands: <c>list licenses</c> and <c>list subscriptions</c>.
 /// </summary>
 [Command("list", Description = "Browse the commands for listing saved licenses and subscriptions.")]
-public sealed class AccountsListCommand : ICliPluginCapability, ISupportsJsonOutput
+public sealed class AccountsListCommand(ITranslationProvider? translations = null) : ICliPluginCapability, ISupportsJsonOutput
 {
-    [Subcommand] public LicensesListCommand Licenses { get; } = new();
-    [Subcommand] public SubscriptionsListCommand Subscriptions { get; } = new();
+    [Subcommand] public LicensesListCommand Licenses { get; } = new(translations);
+    [Subcommand] public SubscriptionsListCommand Subscriptions { get; } = new(translations);
 
     public bool JsonOutput { get; set; }
 }
@@ -44,14 +45,14 @@ public sealed class AccountsListCommand : ICliPluginCapability, ISupportsJsonOut
 /// Lists license records in human or JSON form.
 /// </summary>
 [Command("licenses", Description = "List software licenses saved in the account inventory.")]
-public sealed class LicensesListCommand : ICliPluginCapability, ISupportsJsonOutput
+public sealed class LicensesListCommand(ITranslationProvider? translations = null) : ICliPluginCapability, ISupportsJsonOutput
 {
     public bool JsonOutput { get; set; }
 
     [DefaultCommand]
     public Task<int> Execute([Option("store")] string? storePath = null)
     {
-        return AccountsCliOperations.ListAsync("licenses", storePath, JsonOutput, Console.Out, Console.Error);
+        return AccountsCliOperations.ListAsync("licenses", storePath, JsonOutput, Console.Out, Console.Error, translations);
     }
 }
 
@@ -59,14 +60,14 @@ public sealed class LicensesListCommand : ICliPluginCapability, ISupportsJsonOut
 /// Lists subscription records in human or JSON form.
 /// </summary>
 [Command("subscriptions", Description = "List subscriptions saved in the account inventory.")]
-public sealed class SubscriptionsListCommand : ICliPluginCapability, ISupportsJsonOutput
+public sealed class SubscriptionsListCommand(ITranslationProvider? translations = null) : ICliPluginCapability, ISupportsJsonOutput
 {
     public bool JsonOutput { get; set; }
 
     [DefaultCommand]
     public Task<int> Execute([Option("store")] string? storePath = null)
     {
-        return AccountsCliOperations.ListAsync("subscriptions", storePath, JsonOutput, Console.Out, Console.Error);
+        return AccountsCliOperations.ListAsync("subscriptions", storePath, JsonOutput, Console.Out, Console.Error, translations);
     }
 }
 
@@ -74,22 +75,22 @@ public sealed class SubscriptionsListCommand : ICliPluginCapability, ISupportsJs
 /// Plugin-defined <c>export</c> commands: <c>export inventory</c>.
 /// </summary>
 [Command("export", Description = "Browse the commands for exporting account inventory data.")]
-public sealed class AccountsExportCommand : ICliPluginCapability
+public sealed class AccountsExportCommand(ITranslationProvider? translations = null) : ICliPluginCapability
 {
-    [Subcommand] public InventoryExportCommand Inventory { get; } = new();
+    [Subcommand] public InventoryExportCommand Inventory { get; } = new(translations);
 }
 
 /// <summary>
 /// Exports the full ownership inventory as JSON to standard output or a file.
 /// </summary>
 [Command("inventory", Description = "Export the full account inventory as JSON to the console or a file.")]
-public sealed class InventoryExportCommand : ICliPluginCapability
+public sealed class InventoryExportCommand(ITranslationProvider? translations = null) : ICliPluginCapability
 {
     [DefaultCommand]
     public Task<int> Execute(
         [Option("store")] string? storePath = null,
         [Option("out")] string? outFile = null)
     {
-        return AccountsCliOperations.ExportInventoryAsync(storePath, outFile, Console.Out, Console.Error);
+        return AccountsCliOperations.ExportInventoryAsync(storePath, outFile, Console.Out, Console.Error, translations);
     }
 }
