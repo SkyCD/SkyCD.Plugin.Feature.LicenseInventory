@@ -1,3 +1,4 @@
+using SkyCD.Plugin.Feature.LicenseInventory.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -264,18 +265,18 @@ public static class AccountsCliOperations
     {
         var json = await File.ReadAllTextAsync(path);
         var rows = JsonSerializer.Deserialize<List<ImportedAccountRow>>(json, ImportOptions)
-            ?? throw new InvalidOperationException("Import file must contain a JSON array of records.");
+            ?? throw new LicenseImportArrayRequiredException();
 
         foreach (var row in rows)
         {
             if (string.IsNullOrWhiteSpace(row.Product))
             {
-                throw new InvalidOperationException("Every imported record must set 'product'.");
+                throw new LicenseImportProductRequiredException();
             }
 
             if (row.Seats < 0)
             {
-                throw new InvalidOperationException($"Record '{row.Product}' has negative seats.");
+                throw new LicenseImportNegativeSeatsException(row.Product);
             }
         }
 
