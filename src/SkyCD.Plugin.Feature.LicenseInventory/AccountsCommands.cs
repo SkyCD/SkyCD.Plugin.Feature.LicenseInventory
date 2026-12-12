@@ -7,8 +7,8 @@ using SkyCD.Plugin.Feature.LicenseInventory.Import;
 
 namespace SkyCD.Plugin.Feature.LicenseInventory;
 
-[Command("sync", Description = "Import licenses and subscriptions from a JSON file.")]
-public sealed class AccountsSyncCommand(ITranslationProvider? translations = null) : ICliPluginCapability, ISupportsJsonOutput
+[Command("sync", Description = LicenseInventoryTranslations.CatalogNamespace + ".message.cli_help.sync")]
+public sealed class AccountsSyncCommand(ITranslationProvider translations) : ICliPluginCapability, ISupportsJsonOutput
 {
     public bool JsonOutput { get; set; }
 
@@ -20,7 +20,7 @@ public sealed class AccountsSyncCommand(ITranslationProvider? translations = nul
     {
         if (string.IsNullOrWhiteSpace(fromFile))
         {
-            await Console.Error.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.import_file_required", "Specify a JSON import file with --from."));
+            await Console.Error.WriteLineAsync(translations.Get("errors.import_file_required"));
             return 2;
         }
 
@@ -32,8 +32,8 @@ public sealed class AccountsSyncCommand(ITranslationProvider? translations = nul
 /// <summary>
 /// Plugin-defined <c>list</c> commands: <c>list licenses</c> and <c>list subscriptions</c>.
 /// </summary>
-[Command("list", Description = "Browse the commands for listing saved licenses and subscriptions.")]
-public sealed class AccountsListCommand(ITranslationProvider? translations = null) : ICliPluginCapability, ISupportsJsonOutput
+[Command("list", Description = LicenseInventoryTranslations.CatalogNamespace + ".message.cli_help.list")]
+public sealed class AccountsListCommand(ITranslationProvider translations) : ICliPluginCapability, ISupportsJsonOutput
 {
     [Subcommand] public LicensesListCommand Licenses { get; } = new(translations);
     [Subcommand] public SubscriptionsListCommand Subscriptions { get; } = new(translations);
@@ -44,8 +44,8 @@ public sealed class AccountsListCommand(ITranslationProvider? translations = nul
 /// <summary>
 /// Lists license records in human or JSON form.
 /// </summary>
-[Command("licenses", Description = "List software licenses saved in the account inventory.")]
-public sealed class LicensesListCommand(ITranslationProvider? translations = null) : ICliPluginCapability, ISupportsJsonOutput
+[Command("licenses", Description = LicenseInventoryTranslations.CatalogNamespace + ".message.cli_help.licenses")]
+public sealed class LicensesListCommand(ITranslationProvider translations) : ICliPluginCapability, ISupportsJsonOutput
 {
     public bool JsonOutput { get; set; }
 
@@ -59,8 +59,8 @@ public sealed class LicensesListCommand(ITranslationProvider? translations = nul
 /// <summary>
 /// Lists subscription records in human or JSON form.
 /// </summary>
-[Command("subscriptions", Description = "List subscriptions saved in the account inventory.")]
-public sealed class SubscriptionsListCommand(ITranslationProvider? translations = null) : ICliPluginCapability, ISupportsJsonOutput
+[Command("subscriptions", Description = LicenseInventoryTranslations.CatalogNamespace + ".message.cli_help.subscriptions")]
+public sealed class SubscriptionsListCommand(ITranslationProvider translations) : ICliPluginCapability, ISupportsJsonOutput
 {
     public bool JsonOutput { get; set; }
 
@@ -74,8 +74,8 @@ public sealed class SubscriptionsListCommand(ITranslationProvider? translations 
 /// <summary>
 /// Plugin-defined <c>export</c> commands: <c>export inventory</c>.
 /// </summary>
-[Command("export", Description = "Browse the commands for exporting account inventory data.")]
-public sealed class AccountsExportCommand(ITranslationProvider? translations = null) : ICliPluginCapability
+[Command("export", Description = LicenseInventoryTranslations.CatalogNamespace + ".message.cli_help.export")]
+public sealed class AccountsExportCommand(ITranslationProvider translations) : ICliPluginCapability
 {
     [Subcommand] public InventoryExportCommand Inventory { get; } = new(translations);
 }
@@ -83,8 +83,8 @@ public sealed class AccountsExportCommand(ITranslationProvider? translations = n
 /// <summary>
 /// Exports the full ownership inventory as JSON to standard output or a file.
 /// </summary>
-[Command("inventory", Description = "Export the full account inventory as JSON to the console or a file.")]
-public sealed class InventoryExportCommand(ITranslationProvider? translations = null) : ICliPluginCapability
+[Command("inventory", Description = LicenseInventoryTranslations.CatalogNamespace + ".message.cli_help.inventory")]
+public sealed class InventoryExportCommand(ITranslationProvider translations) : ICliPluginCapability
 {
     [DefaultCommand]
     public Task<int> Execute(

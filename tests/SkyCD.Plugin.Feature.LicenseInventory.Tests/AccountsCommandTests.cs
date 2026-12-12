@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using SkyCD.SDK.Localization;
 using SkyCD.TestSupport;
 using Xunit;
 using SkyCD.Plugin.Feature.LicenseInventory.Models;
@@ -14,6 +15,7 @@ namespace SkyCD.Plugin.Feature.LicenseInventory.Tests;
 public sealed class AccountsCommandTests : IDisposable
 {
     private readonly TestWorkspace workspace = new();
+    private static readonly ITranslationProvider Translations = new CommandTestTranslations();
 
     public void Dispose()
     {
@@ -34,10 +36,10 @@ public sealed class AccountsCommandTests : IDisposable
             """);
 
         var (exitCode, output) = await RunAsync(() =>
-            new AccountsSyncCommand().Execute("testlicenses", fromFile: importPath, storePath: storePath));
+            new AccountsSyncCommand(Translations).Execute("testlicenses", fromFile: importPath, storePath: storePath));
 
         Assert.Equal(0, exitCode);
-        Assert.Contains("2 added", output, StringComparison.Ordinal);
+        Assert.Contains("message.cli_inventory.sync_complete: testlicenses, 2, 0, 2, 0", output, StringComparison.Ordinal);
 
         var data = new AccountStore(storePath).Load();
         Assert.Equal(2, data.Licenses.Count);
@@ -50,7 +52,7 @@ public sealed class AccountsCommandTests : IDisposable
     {
         var directory = workspace.Root;
         var storePath = Path.Combine(directory, "accounts.json");
-        var command = new AccountsSyncCommand { JsonOutput = true };
+        var command = new AccountsSyncCommand(Translations) { JsonOutput = true };
 
         var importPath = Path.Combine(directory, "empty.json");
         await File.WriteAllTextAsync(importPath, "[]");
@@ -65,7 +67,7 @@ public sealed class AccountsCommandTests : IDisposable
     [Fact]
     public async Task Sync_MissingImportFile_ReturnsInvalidArguments()
     {
-        var (exitCode, _) = await RunAsync(() => new AccountsSyncCommand().Execute("testlicenses",
+        var (exitCode, _) = await RunAsync(() => new AccountsSyncCommand(Translations).Execute("testlicenses",
             fromFile: Path.Combine(workspace.Root, "missing.json"),
             storePath: Path.Combine(workspace.Root, "accounts.json")));
         Assert.Equal(2, exitCode);
@@ -78,7 +80,7 @@ public sealed class AccountsCommandTests : IDisposable
         var importPath = Path.Combine(directory, "bad.json");
         await File.WriteAllTextAsync(importPath, """[{ "seats": 1 }]""");
 
-        var (exitCode, _) = await RunAsync(() => new AccountsSyncCommand().Execute("testlicenses",
+        var (exitCode, _) = await RunAsync(() => new AccountsSyncCommand(Translations).Execute("testlicenses",
             fromFile: importPath,
             storePath: Path.Combine(directory, "accounts.json")));
         Assert.Equal(2, exitCode);
@@ -88,14 +90,14 @@ public sealed class AccountsCommandTests : IDisposable
     public async Task List_EmptyStore_ReportsNoRecords()
     {
         var (licenseCode, licenseOutput) = await RunAsync(() =>
-            new LicensesListCommand().Execute(storePath: TempStorePath()));
+            new LicensesListCommand(Translations).Execute(storePath: TempStorePath()));
         Assert.Equal(0, licenseCode);
-        Assert.Contains("No licenses recorded.", licenseOutput, StringComparison.Ordinal);
+        Assert.Contains("message.cli_inventory.no_licenses", licenseOutput, StringComparison.Ordinal);
 
         var (subscriptionCode, subscriptionOutput) = await RunAsync(() =>
-            new SubscriptionsListCommand().Execute(storePath: TempStorePath()));
+            new SubscriptionsListCommand(Translations).Execute(storePath: TempStorePath()));
         Assert.Equal(0, subscriptionCode);
-        Assert.Contains("No subscriptions recorded.", subscriptionOutput, StringComparison.Ordinal);
+        Assert.Contains("message.cli_inventory.no_subscriptions", subscriptionOutput, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -104,11 +106,11 @@ public sealed class AccountsCommandTests : IDisposable
         var storePath = await SeedStoreAsync();
 
         var (tableCode, tableOutput) = await RunAsync(() =>
-            new LicensesListCommand().Execute(storePath: storePath));
+            new LicensesListCommand(Translations).Execute(storePath: storePath));
         Assert.Equal(0, tableCode);
         Assert.Contains("IntelliJ IDEA Ultimate", tableOutput, StringComparison.Ordinal);
 
-        var jsonCommand = new SubscriptionsListCommand { JsonOutput = true };
+        var jsonCommand = new SubscriptionsListCommand(Translations) { JsonOutput = true };
         var (jsonCode, jsonOutput) = await RunAsync(() => jsonCommand.Execute(storePath: storePath));
         Assert.Equal(0, jsonCode);
         using var document = JsonDocument.Parse(jsonOutput);
@@ -122,7 +124,7 @@ public sealed class AccountsCommandTests : IDisposable
         var storePath = await SeedStoreAsync();
 
         var (stdoutCode, stdoutOutput) = await RunAsync(() =>
-            new InventoryExportCommand().Execute(storePath: storePath));
+            new InventoryExportCommand(Translations).Execute(storePath: storePath));
         Assert.Equal(0, stdoutCode);
         using (var document = JsonDocument.Parse(stdoutOutput))
         {
@@ -132,9 +134,9 @@ public sealed class AccountsCommandTests : IDisposable
 
         var outFile = Path.Combine(workspace.Root, "inventory.json");
         var (fileCode, fileOutput) = await RunAsync(() =>
-            new InventoryExportCommand().Execute(storePath: storePath, outFile: outFile));
+            new InventoryExportCommand(Translations).Execute(storePath: storePath, outFile: outFile));
         Assert.Equal(0, fileCode);
-        Assert.Contains("Wrote inventory to", fileOutput, StringComparison.Ordinal);
+        Assert.Contains($"message.cli_inventory.export_complete: {outFile}", fileOutput, StringComparison.Ordinal);
         Assert.True(File.Exists(outFile));
     }
 
@@ -146,11 +148,11 @@ public sealed class AccountsCommandTests : IDisposable
         await File.WriteAllTextAsync(importPath, """
             [{ "product": "IntelliJ IDEA Ultimate", "seats": 1, "expiresUtc": "2030-01-01T00:00:00Z" }]
             """);
-        await new AccountsSyncCommand().Execute("testlicenses", fromFile: importPath, storePath: storePath);
+        await new AccountsSyncCommand(Translations).Execute("testlicenses", fromFile: importPath, storePath: storePath);
         await File.WriteAllTextAsync(importPath, """
             [{ "product": "Microsoft 365 E5", "seats": 5, "renewsUtc": "2030-06-01T00:00:00Z" }]
             """);
-        await new AccountsSyncCommand().Execute("testsubscriptions", fromFile: importPath, storePath: storePath);
+        await new AccountsSyncCommand(Translations).Execute("testsubscriptions", fromFile: importPath, storePath: storePath);
         return storePath;
     }
 
@@ -174,5 +176,11 @@ public sealed class AccountsCommandTests : IDisposable
             Console.SetOut(previousOut);
             Console.SetError(previousError);
         }
+    }
+    private sealed class CommandTestTranslations : ITranslationProvider
+    {
+        public IReadOnlyDictionary<string, string> GetTranslations() => new Dictionary<string, string>();
+
+        public string Format(string key, params object[] arguments) => $"{key}: {string.Join(", ", arguments)}";
     }
 }

@@ -14,3 +14,24 @@ exceptions:
             license_import_array_required_exception: "Import file must contain a JSON array of records."
             license_import_negative_seats_exception: "Record '{0}' has negative seats."
             license_import_product_required_exception: "Every imported record must set 'product'."
+message:
+  cli_help:
+    sync: "Import licenses and subscriptions from a JSON file."
+    list: "Browse the commands for listing saved licenses and subscriptions."
+    licenses: "List software licenses saved in the account inventory."
+    subscriptions: "List subscriptions saved in the account inventory."
+    export: "Browse the commands for exporting account inventory data."
+    inventory: "Export the full account inventory as JSON to the console or a file."
+  cli_inventory:
+    sync_complete: "Synced {0}: {1} added, {2} updated ({3} licenses, {4} subscriptions)."
+    no_subscriptions: "No subscriptions recorded."
+    subscription_columns: "ID | PROVIDER | PRODUCT | SEATS | RENEWS | STATUS"
+    no_licenses: "No licenses recorded."
+    license_columns: "ID | PROVIDER | PRODUCT | SEATS | EXPIRES | STATUS"
+    export_complete: "Wrote inventory to {0} ({1} licenses, {2} subscriptions)."
+    status:
+      no_expiry: "no-expiry"
+      no_renewal: "no-renewal"
+      expired: "expired"
+      expiring: "expiring"
+      active: "active"
