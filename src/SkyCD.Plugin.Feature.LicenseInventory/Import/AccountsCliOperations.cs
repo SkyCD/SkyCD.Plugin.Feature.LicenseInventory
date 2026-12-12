@@ -15,6 +15,8 @@ namespace SkyCD.Plugin.Feature.LicenseInventory.Import;
 /// </summary>
 public static class AccountsCliOperations
 {
+    private const string ImportExceptionPrefix = "exceptions.sky_cd.plugin.feature.license_inventory.exceptions.";
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
@@ -40,7 +42,7 @@ public static class AccountsCliOperations
         bool jsonOutput,
         TextWriter stdout,
         TextWriter stderr,
-        ITranslationProvider? translations = null)
+        ITranslationProvider translations)
     {
         var store = new AccountStore(ResolveStorePath(storePath));
         AccountData data;
@@ -50,15 +52,13 @@ public static class AccountsCliOperations
         }
         catch (Exception exception)
         {
-            await stderr.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.store_load_failed",
-                "Cannot load account store: {0}", exception.Message));
+            await stderr.WriteLineAsync(translations.Format("errors.store_load_failed", exception.Message));
             return 3;
         }
 
         if (!File.Exists(fromFile))
         {
-            await stderr.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.import_file_missing",
-                "Import file not found: {0}", fromFile));
+            await stderr.WriteLineAsync(translations.Format("errors.import_file_missing", fromFile));
             return 2;
         }
 
@@ -69,8 +69,8 @@ public static class AccountsCliOperations
         }
         catch (Exception exception)
         {
-            await stderr.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.import_failed",
-                "Cannot import '{0}': {1}", fromFile, LicenseInventoryTranslations.DescribeImportFailure(translations, exception)));
+            await stderr.WriteLineAsync(translations.Format("errors.import_failed", fromFile,
+                DescribeImportFailure(translations, exception)));
             return 2;
         }
 
@@ -101,8 +101,7 @@ public static class AccountsCliOperations
         }
         catch (Exception exception)
         {
-            await stderr.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.store_save_failed",
-                "Cannot save account store: {0}", exception.Message));
+            await stderr.WriteLineAsync(translations.Format("errors.store_save_failed", exception.Message));
             return 3;
         }
 
@@ -123,8 +122,7 @@ public static class AccountsCliOperations
         else
         {
             await stdout.WriteLineAsync(
-                LicenseInventoryTranslations.Format(translations, "message.cli_inventory.sync_complete",
-                    "Synced {0}: {1} added, {2} updated ({3} licenses, {4} subscriptions).",
+                translations.Format("message.cli_inventory.sync_complete",
                     providerId, added, updated, data.Licenses.Count, data.Subscriptions.Count));
         }
 
@@ -140,7 +138,7 @@ public static class AccountsCliOperations
         bool jsonOutput,
         TextWriter stdout,
         TextWriter stderr,
-        ITranslationProvider? translations = null)
+        ITranslationProvider translations)
     {
         AccountData data;
         try
@@ -149,8 +147,7 @@ public static class AccountsCliOperations
         }
         catch (Exception exception)
         {
-            await stderr.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.store_load_failed",
-                "Cannot load account store: {0}", exception.Message));
+            await stderr.WriteLineAsync(translations.Format("errors.store_load_failed", exception.Message));
             return 3;
         }
 
@@ -168,13 +165,11 @@ public static class AccountsCliOperations
         {
             if (data.Subscriptions.Count == 0)
             {
-                await stdout.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "message.cli_inventory.no_subscriptions",
-                    "No subscriptions recorded."));
+                await stdout.WriteLineAsync(translations.Get("message.cli_inventory.no_subscriptions"));
                 return 0;
             }
 
-            await stdout.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "message.cli_inventory.subscription_columns",
-                    "ID | PROVIDER | PRODUCT | SEATS | RENEWS | STATUS"));
+            await stdout.WriteLineAsync(translations.Get("message.cli_inventory.subscription_columns"));
             foreach (var subscription in data.Subscriptions)
             {
                 await stdout.WriteLineAsync(
@@ -187,13 +182,11 @@ public static class AccountsCliOperations
 
         if (data.Licenses.Count == 0)
         {
-            await stdout.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "message.cli_inventory.no_licenses",
-                "No licenses recorded."));
+            await stdout.WriteLineAsync(translations.Get("message.cli_inventory.no_licenses"));
             return 0;
         }
 
-        await stdout.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "message.cli_inventory.license_columns",
-                "ID | PROVIDER | PRODUCT | SEATS | EXPIRES | STATUS"));
+        await stdout.WriteLineAsync(translations.Get("message.cli_inventory.license_columns"));
         foreach (var license in data.Licenses)
         {
             await stdout.WriteLineAsync(
@@ -212,7 +205,7 @@ public static class AccountsCliOperations
         string? outFile,
         TextWriter stdout,
         TextWriter stderr,
-        ITranslationProvider? translations = null)
+        ITranslationProvider translations)
     {
         AccountData data;
         try
@@ -221,8 +214,7 @@ public static class AccountsCliOperations
         }
         catch (Exception exception)
         {
-            await stderr.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.store_load_failed",
-                "Cannot load account store: {0}", exception.Message));
+            await stderr.WriteLineAsync(translations.Format("errors.store_load_failed", exception.Message));
             return 3;
         }
 
@@ -254,14 +246,12 @@ public static class AccountsCliOperations
         }
         catch (Exception exception)
         {
-            await stderr.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "errors.export_write_failed",
-                "Cannot write '{0}': {1}", outFile, exception.Message));
+            await stderr.WriteLineAsync(translations.Format("errors.export_write_failed", outFile, exception.Message));
             return 3;
         }
 
         await stdout.WriteLineAsync(
-            LicenseInventoryTranslations.Format(translations, "message.cli_inventory.export_complete",
-                "Wrote inventory to {0} ({1} licenses, {2} subscriptions).",
+            translations.Format("message.cli_inventory.export_complete",
                 outFile, data.Licenses.Count, data.Subscriptions.Count));
         return 0;
     }
@@ -288,8 +278,19 @@ public static class AccountsCliOperations
         notes = subscription.Notes
     };
 
-    private static string FormatStatus(ITranslationProvider? translations, string status) =>
-        LicenseInventoryTranslations.Format(translations, "message.cli_inventory.status." + status.Replace('-', '_'), status);
+    private static string DescribeImportFailure(ITranslationProvider translations, Exception exception) => exception switch
+    {
+        LicenseImportNegativeSeatsException seats =>
+            translations.Format(ImportExceptionPrefix + "license_import_negative_seats_exception", seats.Product),
+        LicenseImportArrayRequiredException =>
+            translations.Get(ImportExceptionPrefix + "license_import_array_required_exception"),
+        LicenseImportProductRequiredException =>
+            translations.Get(ImportExceptionPrefix + "license_import_product_required_exception"),
+        _ => exception.Message
+    };
+
+    private static string FormatStatus(ITranslationProvider translations, string status) =>
+        translations.Get("message.cli_inventory.status." + status.Replace('-', '_'));
 
     private static string FormatDate(DateTimeOffset? value) =>
         value?.ToString("yyyy-MM-dd") ?? "-";

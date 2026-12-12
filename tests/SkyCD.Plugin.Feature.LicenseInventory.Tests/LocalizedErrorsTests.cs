@@ -80,14 +80,19 @@ public sealed class LocalizedErrorsTests
     {
         public IReadOnlyDictionary<string, string> GetTranslations() => new Dictionary<string, string>();
 
+        public string Get(string key) => key switch
+        {
+            "message.cli_inventory.license_columns" => "ID | TEIKĖJAS | PRODUKTAS | VIETOS | GALIOJA IKI | BŪSENA",
+            "message.cli_inventory.status.no_expiry" => "neterminuota",
+            _ => key
+        };
+
         public string Format(string key, params object[] arguments) => key switch
         {
             "errors.import_failed" =>
                 string.Format(CultureInfo.InvariantCulture, "Nepavyko importuoti failo „{0}“: {1}", arguments),
             "exceptions.sky_cd.plugin.feature.license_inventory.exceptions.license_import_negative_seats_exception" =>
                 string.Format(CultureInfo.InvariantCulture, "Įraše „{0}“ nurodytas neigiamas vietų skaičius.", arguments),
-            "message.cli_inventory.license_columns" => "ID | TEIKĖJAS | PRODUKTAS | VIETOS | GALIOJA IKI | BŪSENA",
-            "message.cli_inventory.status.no_expiry" => "neterminuota",
             _ => key
         };
     }
