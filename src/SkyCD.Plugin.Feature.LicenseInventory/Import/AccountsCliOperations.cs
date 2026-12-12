@@ -123,8 +123,9 @@ public static class AccountsCliOperations
         else
         {
             await stdout.WriteLineAsync(
-                $"Synced {providerId}: {added} added, {updated} updated " +
-                $"({data.Licenses.Count} licenses, {data.Subscriptions.Count} subscriptions).");
+                LicenseInventoryTranslations.Format(translations, "message.cli_inventory.sync_complete",
+                    "Synced {0}: {1} added, {2} updated ({3} licenses, {4} subscriptions).",
+                    providerId, added, updated, data.Licenses.Count, data.Subscriptions.Count));
         }
 
         return 0;
@@ -167,16 +168,18 @@ public static class AccountsCliOperations
         {
             if (data.Subscriptions.Count == 0)
             {
-                await stdout.WriteLineAsync("No subscriptions recorded.");
+                await stdout.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "message.cli_inventory.no_subscriptions",
+                    "No subscriptions recorded."));
                 return 0;
             }
 
-            await stdout.WriteLineAsync("ID | PROVIDER | PRODUCT | SEATS | RENEWS | STATUS");
+            await stdout.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "message.cli_inventory.subscription_columns",
+                    "ID | PROVIDER | PRODUCT | SEATS | RENEWS | STATUS"));
             foreach (var subscription in data.Subscriptions)
             {
                 await stdout.WriteLineAsync(
                     $"{subscription.Id} | {subscription.Provider} | {subscription.Product} | " +
-                    $"{subscription.Seats} | {FormatDate(subscription.RenewsUtc)} | {subscription.EvaluateStatus(now)}");
+                    $"{subscription.Seats} | {FormatDate(subscription.RenewsUtc)} | {FormatStatus(translations, subscription.EvaluateStatus(now))}");
             }
 
             return 0;
@@ -184,16 +187,18 @@ public static class AccountsCliOperations
 
         if (data.Licenses.Count == 0)
         {
-            await stdout.WriteLineAsync("No licenses recorded.");
+            await stdout.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "message.cli_inventory.no_licenses",
+                "No licenses recorded."));
             return 0;
         }
 
-        await stdout.WriteLineAsync("ID | PROVIDER | PRODUCT | SEATS | EXPIRES | STATUS");
+        await stdout.WriteLineAsync(LicenseInventoryTranslations.Format(translations, "message.cli_inventory.license_columns",
+                "ID | PROVIDER | PRODUCT | SEATS | EXPIRES | STATUS"));
         foreach (var license in data.Licenses)
         {
             await stdout.WriteLineAsync(
                 $"{license.Id} | {license.Provider} | {license.Product} | " +
-                $"{license.Seats} | {FormatDate(license.ExpiresUtc)} | {license.EvaluateStatus(now)}");
+                $"{license.Seats} | {FormatDate(license.ExpiresUtc)} | {FormatStatus(translations, license.EvaluateStatus(now))}");
         }
 
         return 0;
@@ -255,7 +260,9 @@ public static class AccountsCliOperations
         }
 
         await stdout.WriteLineAsync(
-            $"Wrote inventory to {outFile} ({data.Licenses.Count} licenses, {data.Subscriptions.Count} subscriptions).");
+            LicenseInventoryTranslations.Format(translations, "message.cli_inventory.export_complete",
+                "Wrote inventory to {0} ({1} licenses, {2} subscriptions).",
+                outFile, data.Licenses.Count, data.Subscriptions.Count));
         return 0;
     }
 
@@ -280,6 +287,9 @@ public static class AccountsCliOperations
         status = subscription.EvaluateStatus(now),
         notes = subscription.Notes
     };
+
+    private static string FormatStatus(ITranslationProvider? translations, string status) =>
+        LicenseInventoryTranslations.Format(translations, "message.cli_inventory.status." + status.Replace('-', '_'), status);
 
     private static string FormatDate(DateTimeOffset? value) =>
         value?.ToString("yyyy-MM-dd") ?? "-";

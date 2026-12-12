@@ -14,3 +14,24 @@ exceptions:
             license_import_array_required_exception: "Importavimo faile turi būti JSON įrašų masyvas."
             license_import_negative_seats_exception: "Įraše „{0}“ nurodytas neigiamas vietų skaičius."
             license_import_product_required_exception: "Kiekviename importuojamame įraše būtinas laukas „product“."
+message:
+  cli_help:
+    sync: "Importuoti licencijas ir prenumeratas iš JSON failo."
+    list: "Peržiūrėti įrašytų licencijų ir prenumeratų sąrašo komandas."
+    licenses: "Išvardyti paskyrų inventoriuje įrašytas programinės įrangos licencijas."
+    subscriptions: "Išvardyti paskyrų inventoriuje įrašytas prenumeratas."
+    export: "Peržiūrėti paskyrų inventoriaus eksporto komandas."
+    inventory: "Eksportuoti visą paskyrų inventorių JSON formatu į konsolę arba failą."
+  cli_inventory:
+    sync_complete: "„{0}“ sinchronizuota: pridėta {1}, atnaujinta {2} (licencijų: {3}, prenumeratų: {4})."
+    no_subscriptions: "Nėra įrašytų prenumeratų."
+    subscription_columns: "ID | TEIKĖJAS | PRODUKTAS | VIETOS | PRATĘSIMAS | BŪSENA"
+    no_licenses: "Nėra įrašytų licencijų."
+    license_columns: "ID | TEIKĖJAS | PRODUKTAS | VIETOS | GALIOJA IKI | BŪSENA"
+    export_complete: "Inventorius įrašytas į „{0}“ (licencijų: {1}, prenumeratų: {2})."
+    status:
+      no_expiry: "neterminuota"
+      no_renewal: "nepratęsiama"
+      expired: "pasibaigusi"
+      expiring: "netrukus baigsis"
+      active: "aktyvi"

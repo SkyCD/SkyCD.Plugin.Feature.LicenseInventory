@@ -1,8 +1,11 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Text.Json;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.LicenseInventory.Import;
+using SkyCD.Plugin.Feature.LicenseInventory.Models;
+using SkyCD.TestSupport;
 using SkyCD.SDK.Localization;
 using Xunit;
 
@@ -29,6 +32,29 @@ public sealed class LocalizedErrorsTests
         {
             File.Delete(path);
         }
+    }
+
+    [Fact]
+    public async Task LicenseListTranslatesTableButKeepsJsonStatusStable()
+    {
+        using var workspace = new TestWorkspace();
+        var storePath = Path.Combine(workspace.Root, "inventory.json");
+        var data = new AccountData();
+        data.Licenses.Add(new LicenseRecord { Id = "cad", Provider = "example", Product = "CAD Standard" });
+        new AccountStore(storePath).Save(data);
+        using var table = new StringWriter();
+        using var json = new StringWriter();
+        var translations = new LithuanianTranslations();
+
+        Assert.Equal(0, await AccountsCliOperations.ListAsync("licenses", storePath, false, table,
+            TextWriter.Null, translations));
+        Assert.Contains("BŪSENA", table.ToString());
+        Assert.Contains("CAD Standard | 1 | - | neterminuota", table.ToString());
+
+        Assert.Equal(0, await AccountsCliOperations.ListAsync("licenses", storePath, true, json,
+            TextWriter.Null, translations));
+        using var document = JsonDocument.Parse(json.ToString());
+        Assert.Equal("no-expiry", document.RootElement.GetProperty("licenses")[0].GetProperty("status").GetString());
     }
 
     [Fact]
@@ -60,6 +86,8 @@ public sealed class LocalizedErrorsTests
                 string.Format(CultureInfo.InvariantCulture, "Nepavyko importuoti failo „{0}“: {1}", arguments),
             "exceptions.sky_cd.plugin.feature.license_inventory.exceptions.license_import_negative_seats_exception" =>
                 string.Format(CultureInfo.InvariantCulture, "Įraše „{0}“ nurodytas neigiamas vietų skaičius.", arguments),
+            "message.cli_inventory.license_columns" => "ID | TEIKĖJAS | PRODUKTAS | VIETOS | GALIOJA IKI | BŪSENA",
+            "message.cli_inventory.status.no_expiry" => "neterminuota",
             _ => key
         };
     }

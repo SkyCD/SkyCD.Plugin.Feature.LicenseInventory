@@ -8,6 +8,8 @@ namespace SkyCD.Plugin.Feature.LicenseInventory;
 
 public sealed class LicenseInventoryTranslations : IPluginCapability
 {
+    internal const string CatalogNamespace = "plugins.feature.licenseinventory";
+
     private const string ExceptionPrefix = "exceptions.sky_cd.plugin.feature.license_inventory.exceptions.";
 
     public LicenseInventoryTranslations(ITranslationRegistry registry)
