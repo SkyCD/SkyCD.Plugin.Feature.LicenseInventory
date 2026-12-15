@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -69,14 +70,21 @@ public sealed class LocalizedErrorsTests
         Assert.Contains("license_import_negative_seats_exception:", catalog.GetCatalog("lt"));
     }
 
-    private sealed class RecordingRegistry : ITranslationRegistry
+    private sealed class RecordingRegistry : ITranslationService
     {
         public EmbeddedTranslationCatalog? Catalog { get; private set; }
 
         public void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Catalog = catalog;
+
+        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Capabilities.AutoTranslation.ConfiguredAutomaticTranslator>
+            ConfiguredAutomaticTranslators => [];
+
+        public System.Threading.Tasks.Task<string> DoAutomaticTranslatationAsync(string serviceId, string text,
+            string? langFrom, string langTo, System.Threading.CancellationToken cancellationToken = default)
+            => throw new System.NotSupportedException();
     }
 
-    private sealed class LithuanianTranslations : ITranslationProvider
+    private sealed class LithuanianTranslations : ITranslationService
     {
         public IReadOnlyDictionary<string, string> GetTranslations() => new Dictionary<string, string>();
 
@@ -95,5 +103,14 @@ public sealed class LocalizedErrorsTests
                 string.Format(CultureInfo.InvariantCulture, "Įraše „{0}“ nurodytas neigiamas vietų skaičius.", arguments),
             _ => key
         };
+
+        public void RegisterCatalog(SkyCD.SDK.Localization.EmbeddedTranslationCatalog catalog) { }
+
+        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Capabilities.AutoTranslation.ConfiguredAutomaticTranslator>
+            ConfiguredAutomaticTranslators => [];
+
+        public System.Threading.Tasks.Task<string> DoAutomaticTranslatationAsync(string serviceId, string text,
+            string? langFrom, string langTo, System.Threading.CancellationToken cancellationToken = default)
+            => throw new System.NotSupportedException();
     }
 }

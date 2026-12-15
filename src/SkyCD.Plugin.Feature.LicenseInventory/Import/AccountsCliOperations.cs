@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using SkyCD.Plugin.Feature.LicenseInventory.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -42,7 +43,7 @@ public static class AccountsCliOperations
         bool jsonOutput,
         TextWriter stdout,
         TextWriter stderr,
-        ITranslationProvider translations)
+        ITranslationService translations)
     {
         var store = new AccountStore(ResolveStorePath(storePath));
         AccountData data;
@@ -138,7 +139,7 @@ public static class AccountsCliOperations
         bool jsonOutput,
         TextWriter stdout,
         TextWriter stderr,
-        ITranslationProvider translations)
+        ITranslationService translations)
     {
         AccountData data;
         try
@@ -205,7 +206,7 @@ public static class AccountsCliOperations
         string? outFile,
         TextWriter stdout,
         TextWriter stderr,
-        ITranslationProvider translations)
+        ITranslationService translations)
     {
         AccountData data;
         try
@@ -278,7 +279,7 @@ public static class AccountsCliOperations
         notes = subscription.Notes
     };
 
-    private static string DescribeImportFailure(ITranslationProvider translations, Exception exception) => exception switch
+    private static string DescribeImportFailure(ITranslationService translations, Exception exception) => exception switch
     {
         LicenseImportNegativeSeatsException seats =>
             translations.Format(ImportExceptionPrefix + "license_import_negative_seats_exception", seats.Product),
@@ -289,7 +290,7 @@ public static class AccountsCliOperations
         _ => exception.Message
     };
 
-    private static string FormatStatus(ITranslationProvider translations, string status) =>
+    private static string FormatStatus(ITranslationService translations, string status) =>
         translations.Get("message.cli_inventory.status." + status.Replace('-', '_'));
 
     private static string FormatDate(DateTimeOffset? value) =>
