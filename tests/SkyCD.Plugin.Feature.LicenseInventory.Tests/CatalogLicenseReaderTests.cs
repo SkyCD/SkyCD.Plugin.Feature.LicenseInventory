@@ -63,6 +63,8 @@ public sealed class CatalogLicenseReaderTests
     {
         public string? OpenedCatalogPath => null;
 
+        public IQueryable<CatalogRecord> QueryDocuments() => records.AsQueryable();
+
         public IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default) =>
             records.ToAsyncEnumerable();
 

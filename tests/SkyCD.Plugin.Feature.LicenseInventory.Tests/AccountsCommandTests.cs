@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -15,7 +16,7 @@ namespace SkyCD.Plugin.Feature.LicenseInventory.Tests;
 public sealed class AccountsCommandTests : IDisposable
 {
     private readonly TestWorkspace workspace = new();
-    private static readonly ITranslationProvider Translations = new CommandTestTranslations();
+    private static readonly ITranslationService Translations = new CommandTestTranslations();
 
     public void Dispose()
     {
@@ -177,10 +178,19 @@ public sealed class AccountsCommandTests : IDisposable
             Console.SetError(previousError);
         }
     }
-    private sealed class CommandTestTranslations : ITranslationProvider
+    private sealed class CommandTestTranslations : ITranslationService
     {
         public IReadOnlyDictionary<string, string> GetTranslations() => new Dictionary<string, string>();
 
         public string Format(string key, params object[] arguments) => $"{key}: {string.Join(", ", arguments)}";
+
+        public void RegisterCatalog(SkyCD.SDK.Localization.EmbeddedTranslationCatalog catalog) { }
+
+        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Capabilities.AutoTranslation.ConfiguredAutomaticTranslator>
+            ConfiguredAutomaticTranslators => [];
+
+        public System.Threading.Tasks.Task<string> DoAutomaticTranslatationAsync(string serviceId, string text,
+            string? langFrom, string langTo, System.Threading.CancellationToken cancellationToken = default)
+            => throw new System.NotSupportedException();
     }
 }
