@@ -3,4 +3,4 @@ using SkyCD.SDK.Attributes;
 
 [assembly: PluginId("SkyCD.Plugin.Accounts")]
 [assembly: InternalsVisibleTo("SkyCD.Plugin.Feature.LicenseInventory.Tests")]
-[assembly: MinHostVersion("3.0.3")]
+[assembly: MinHostVersion("3.0.0")]
