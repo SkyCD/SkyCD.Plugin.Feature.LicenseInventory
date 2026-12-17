@@ -59,8 +59,13 @@ public sealed class CatalogLicenseReaderTests
         Assert.DoesNotContain("serial-must-not-be-copied", System.IO.File.ReadAllText(workspace.GetPath("accounts.json")));
     }
 
-    private sealed class TestCatalog(CatalogRecord[] records) : ICatalogService
+    private sealed class TestCatalog(CatalogRecord[] records) : ICatalogService, ICatalogRepository
     {
+        public string Id => "test";
+        public ICatalogRepository GetCatalogRepository(string? catalogId = null) => this;
+        public ICatalogRepository CreateTemporaryCatalogRepository() => throw new NotSupportedException();
+        public void Dispose() { }
+
         public string? OpenedCatalogPath => null;
 
         public IQueryable<CatalogRecord> QueryDocuments() => records.AsQueryable();
