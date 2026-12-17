@@ -14,7 +14,8 @@ internal static class CatalogLicenseReader
         CancellationToken cancellationToken = default)
     {
         var products = new Dictionary<string, LicenseRecord>(StringComparer.OrdinalIgnoreCase);
-        await foreach (var record in catalog.ReadDocumentsAsync(cancellationToken).WithCancellation(cancellationToken))
+        using var repository = catalog.GetCatalogRepository();
+        await foreach (var record in repository.ReadDocumentsAsync(cancellationToken).WithCancellation(cancellationToken))
         {
             var id = ReadText(record.Properties, "AccountRecordId");
             var provider = ReadText(record.Properties, "AccountProvider");
