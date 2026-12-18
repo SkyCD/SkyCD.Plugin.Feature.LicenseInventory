@@ -34,20 +34,20 @@ public sealed class CatalogLicenseReaderTests
 
         var properties = new Dictionary<string, object?>
         {
-            [KnownPropertyKeys.AccountRecordId] = "magix:license:example",
-            [KnownPropertyKeys.AccountProvider] = "magix",
-            [KnownPropertyKeys.AccountProduct] = JsonSerializer.SerializeToElement("Example"),
+            [KnownPropertyKeys.LiveSourceRecordId] = "/account/magix:license:example",
+            [KnownPropertyKeys.Title] = JsonSerializer.SerializeToElement("Example"),
             ["Serial number"] = "serial-must-not-be-copied"
         };
         var catalog = new TestCatalog([
-            new CatalogRecord("product", "Example.exe", CatalogRecordKind.File) { Properties = properties },
-            new CatalogRecord("duplicate", "Another copy.exe", CatalogRecordKind.File) { Properties = properties },
+            new CatalogRecord("account", "MAGIX", CatalogRecordKind.Folder) { SourceType = "magix.account" },
+            new CatalogRecord("product", "Example.exe", CatalogRecordKind.File) { ParentId = "account", Properties = properties },
+            new CatalogRecord("duplicate", "Another copy.exe", CatalogRecordKind.File) { ParentId = "account", Properties = properties },
             new CatalogRecord("asset", "Manual.pdf", CatalogRecordKind.File)
             {
+                ParentId = "account",
                 Properties = new Dictionary<string, object?>
                 {
-                    [KnownPropertyKeys.AccountRecordId] = "magix:license:example-manual",
-                    [KnownPropertyKeys.AccountProvider] = "magix"
+                    [KnownPropertyKeys.LiveSourceRecordId] = "/account/magix:license:example-manual"
                 }
             }
         ]);
@@ -68,6 +68,9 @@ public sealed class CatalogLicenseReaderTests
         public void Dispose() { }
 
         public string? OpenedCatalogPath => null;
+
+        public Task<CatalogRecord?> GetDocumentAsync(string id, CancellationToken cancellationToken = default) =>
+            Task.FromResult(records.SingleOrDefault(record => record.Id == id));
 
         public IQueryable<CatalogRecord> QueryDocuments() => records.AsQueryable();
 

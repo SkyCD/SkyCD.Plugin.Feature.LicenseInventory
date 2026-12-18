@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.LicenseInventory.Models;
 using SkyCD.SDK.Services;
+using SkyCD.SDK.Capabilities.Catalog;
 
 namespace SkyCD.Plugin.Feature.LicenseInventory.Import;
 
@@ -16,12 +17,28 @@ internal static class CatalogLicenseReader
     {
         var products = new Dictionary<string, LicenseRecord>(StringComparer.OrdinalIgnoreCase);
         using var repository = catalog.GetCatalogRepository();
+        var accountProviders = new Dictionary<string, string?>(StringComparer.Ordinal);
         await foreach (var record in repository.ReadDocumentsAsync(cancellationToken).WithCancellation(cancellationToken))
         {
-            var id = ReadText(record.Properties, KnownPropertyKeys.AccountRecordId);
-            var provider = ReadText(record.Properties, KnownPropertyKeys.AccountProvider);
-            var product = ReadText(record.Properties, KnownPropertyKeys.AccountProduct);
-            if (id is null || provider is null || product is null)
+            var sourceId = ReadText(record.Properties, KnownPropertyKeys.LiveSourceRecordId);
+            var product = ReadText(record.Properties, KnownPropertyKeys.Title);
+            if (record.ParentId is not { } parentId || sourceId is null || product is null)
+            {
+                continue;
+            }
+
+            if (!accountProviders.TryGetValue(parentId, out var provider))
+            {
+                var folder = await repository.GetDocumentAsync(parentId, cancellationToken);
+                provider = folder is { Kind: CatalogRecordKind.Folder, SourceType: { } sourceType } &&
+                    sourceType.EndsWith(".account", StringComparison.Ordinal)
+                    ? sourceType[..^".account".Length] : null;
+                accountProviders.Add(parentId, provider);
+            }
+
+            var id = sourceId.StartsWith("/" + parentId + "/", StringComparison.Ordinal)
+                ? sourceId[(parentId.Length + 2)..] : sourceId;
+            if (provider is null || id.Length == 0)
             {
                 continue;
             }
