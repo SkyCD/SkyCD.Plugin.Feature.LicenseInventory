@@ -1,6 +1,7 @@
 using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -20,9 +21,8 @@ internal static class CatalogLicenseReader
         var accountProviders = new Dictionary<string, string?>(StringComparer.Ordinal);
         await foreach (var record in repository.ReadDocumentsAsync(cancellationToken).WithCancellation(cancellationToken))
         {
-            var sourceId = ReadText(record.Properties, KnownPropertyKeys.LiveSourceRecordId);
             var product = ReadText(record.Properties, KnownPropertyKeys.Title);
-            if (record.ParentId is not { } parentId || sourceId is null || product is null)
+            if (record.Kind != CatalogRecordKind.File || record.ParentId is not { } parentId || product is null)
             {
                 continue;
             }
@@ -36,13 +36,15 @@ internal static class CatalogLicenseReader
                 accountProviders.Add(parentId, provider);
             }
 
-            var id = sourceId.StartsWith("/" + parentId + "/", StringComparison.Ordinal)
-                ? sourceId[(parentId.Length + 2)..] : sourceId;
-            if (provider is null || id.Length == 0)
+            if (provider is null)
             {
                 continue;
             }
 
+            var normalized = new string(product.ToLowerInvariant()
+                .Select(character => char.IsLetterOrDigit(character) ? character : '-').ToArray());
+            var slug = string.Join("-", normalized.Split('-', StringSplitOptions.RemoveEmptyEntries));
+            var id = $"{provider}:license:{(slug.Length == 0 ? "unnamed" : slug)}";
             products.TryAdd(id, new LicenseRecord { Id = id, Provider = provider, Product = product });
         }
 

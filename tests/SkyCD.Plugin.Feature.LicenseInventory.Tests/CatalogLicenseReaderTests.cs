@@ -34,7 +34,6 @@ public sealed class CatalogLicenseReaderTests
 
         var properties = new Dictionary<string, object?>
         {
-            [KnownPropertyKeys.LiveSourceRecordId] = "/account/magix:license:example",
             [KnownPropertyKeys.Title] = JsonSerializer.SerializeToElement("Example"),
             ["Serial number"] = "serial-must-not-be-copied"
         };
@@ -44,11 +43,7 @@ public sealed class CatalogLicenseReaderTests
             new CatalogRecord("duplicate", "Another copy.exe", CatalogRecordKind.File) { ParentId = "account", Properties = properties },
             new CatalogRecord("asset", "Manual.pdf", CatalogRecordKind.File)
             {
-                ParentId = "account",
-                Properties = new Dictionary<string, object?>
-                {
-                    [KnownPropertyKeys.LiveSourceRecordId] = "/account/magix:license:example-manual"
-                }
+                ParentId = "account"
             }
         ]);
 
