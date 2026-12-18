@@ -1,10 +1,13 @@
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.LicenseInventory.Models;
 using SkyCD.SDK.Services;
+using SkyCD.SDK.Capabilities.Catalog;
 
 namespace SkyCD.Plugin.Feature.LicenseInventory.Import;
 
@@ -15,16 +18,33 @@ internal static class CatalogLicenseReader
     {
         var products = new Dictionary<string, LicenseRecord>(StringComparer.OrdinalIgnoreCase);
         using var repository = catalog.GetCatalogRepository();
+        var accountProviders = new Dictionary<string, string?>(StringComparer.Ordinal);
         await foreach (var record in repository.ReadDocumentsAsync(cancellationToken).WithCancellation(cancellationToken))
         {
-            var id = ReadText(record.Properties, "AccountRecordId");
-            var provider = ReadText(record.Properties, "AccountProvider");
-            var product = ReadText(record.Properties, "AccountProduct");
-            if (id is null || provider is null || product is null)
+            var product = ReadText(record.Properties, KnownPropertyKeys.Title);
+            if (record.Kind != CatalogRecordKind.File || record.ParentId is not { } parentId || product is null)
             {
                 continue;
             }
 
+            if (!accountProviders.TryGetValue(parentId, out var provider))
+            {
+                var folder = await repository.GetDocumentAsync(parentId, cancellationToken);
+                provider = folder is { Kind: CatalogRecordKind.Folder, SourceType: { } sourceType } &&
+                    sourceType.EndsWith(".account", StringComparison.Ordinal)
+                    ? sourceType[..^".account".Length] : null;
+                accountProviders.Add(parentId, provider);
+            }
+
+            if (provider is null)
+            {
+                continue;
+            }
+
+            var normalized = new string(product.ToLowerInvariant()
+                .Select(character => char.IsLetterOrDigit(character) ? character : '-').ToArray());
+            var slug = string.Join("-", normalized.Split('-', StringSplitOptions.RemoveEmptyEntries));
+            var id = $"{provider}:license:{(slug.Length == 0 ? "unnamed" : slug)}";
             products.TryAdd(id, new LicenseRecord { Id = id, Provider = provider, Product = product });
         }
 
