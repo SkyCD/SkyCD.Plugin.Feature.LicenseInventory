@@ -39,8 +39,8 @@ public sealed class CatalogLicenseReaderTests
         };
         var catalog = new TestCatalog([
             new CatalogRecord("account", "MAGIX", CatalogRecordKind.Folder) { SourceType = "magix.account" },
-            new CatalogRecord("product", "Example.exe", CatalogRecordKind.File) { ParentId = "account", Properties = properties },
-            new CatalogRecord("duplicate", "Another copy.exe", CatalogRecordKind.File) { ParentId = "account", Properties = properties },
+            new CatalogRecord("product", "Example.exe", CatalogRecordKind.File) { ParentId = "account", Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties) },
+            new CatalogRecord("duplicate", "Another copy.exe", CatalogRecordKind.File) { ParentId = "account", Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties) },
             new CatalogRecord("asset", "Manual.pdf", CatalogRecordKind.File)
             {
                 ParentId = "account"
