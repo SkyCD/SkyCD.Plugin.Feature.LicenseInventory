@@ -1,3 +1,4 @@
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -33,9 +34,9 @@ public sealed class CatalogLicenseReaderTests
 
         var properties = new Dictionary<string, object?>
         {
-            ["AccountRecordId"] = "magix:license:example",
-            ["AccountProvider"] = "magix",
-            ["AccountProduct"] = JsonSerializer.SerializeToElement("Example"),
+            [KnownPropertyKeys.AccountRecordId] = "magix:license:example",
+            [KnownPropertyKeys.AccountProvider] = "magix",
+            [KnownPropertyKeys.AccountProduct] = JsonSerializer.SerializeToElement("Example"),
             ["Serial number"] = "serial-must-not-be-copied"
         };
         var catalog = new TestCatalog([
@@ -45,8 +46,8 @@ public sealed class CatalogLicenseReaderTests
             {
                 Properties = new Dictionary<string, object?>
                 {
-                    ["AccountRecordId"] = "magix:license:example-manual",
-                    ["AccountProvider"] = "magix"
+                    [KnownPropertyKeys.AccountRecordId] = "magix:license:example-manual",
+                    [KnownPropertyKeys.AccountProvider] = "magix"
                 }
             }
         ]);

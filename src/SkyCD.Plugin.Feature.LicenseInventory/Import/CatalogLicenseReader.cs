@@ -1,3 +1,4 @@
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
@@ -17,9 +18,9 @@ internal static class CatalogLicenseReader
         using var repository = catalog.GetCatalogRepository();
         await foreach (var record in repository.ReadDocumentsAsync(cancellationToken).WithCancellation(cancellationToken))
         {
-            var id = ReadText(record.Properties, "AccountRecordId");
-            var provider = ReadText(record.Properties, "AccountProvider");
-            var product = ReadText(record.Properties, "AccountProduct");
+            var id = ReadText(record.Properties, KnownPropertyKeys.AccountRecordId);
+            var provider = ReadText(record.Properties, KnownPropertyKeys.AccountProvider);
+            var product = ReadText(record.Properties, KnownPropertyKeys.AccountProduct);
             if (id is null || provider is null || product is null)
             {
                 continue;

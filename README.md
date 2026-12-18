@@ -43,7 +43,7 @@ The plugin adds commands to the SkyCD command line (`skycd`) and one entry to th
 
 5. All commands accept `--store <path>` to read or write a different inventory file. By default records are kept in `accounts.json` under your local SkyCD application data folder. `sync` and `list` also accept the global `--json` flag for machine-readable output.
 
-6. In the desktop app, choose **Tools → Collect licenses from catalog** to add products from the open catalog to the same inventory. It reads catalog entries that set the `AccountRecordId`, `AccountProvider` and `AccountProduct` properties, keeps any existing seat counts, expiry dates and notes, and reports how many records it collected.
+6. In the desktop app, choose **Tools → Collect licenses from catalog** to add products from the open catalog to the same inventory. It reads catalog entries that set the `skycd.account_record_id`, `skycd.account_provider` and `skycd.account_product` properties, keeps any existing seat counts, expiry dates and notes, and reports how many records it collected.
 
 ## Contributing
 
