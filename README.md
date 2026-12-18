@@ -45,11 +45,13 @@ The plugin adds commands to the SkyCD command line (`skycd`) and one entry to th
 
 6. In the desktop app, choose **Tools → Collect licenses from catalog** to add products from the open catalog to the same inventory. It reads catalog entries that set the `skycd.account_record_id`, `skycd.account_provider` and `skycd.account_product` properties, keeps any existing seat counts, expiry dates and notes, and reports how many records it collected.
 
+## License
+
+[MIT](LICENSE). The distribution also carries [LEGACY-NOTICES.txt](LEGACY-NOTICES.txt), the original SkyCD v2 BSD-3-Clause redistribution notice (Copyright 2004, MekDrop) inherited from the legacy code base.
+
 ## Contributing
 
 - Report bugs and request features through [GitHub Issues](https://github.com/SkyCD/SkyCD.Plugin.Feature.LicenseInventory/issues).
 - To fix a bug or add a feature, fork the repository and open a pull request against `main`.
 - Development setup: the current .NET SDK; the project builds from the published SkyCD packages, so restore requires access to the SkyCD GitHub Packages feed (no SkyCD host checkout needed).
 - Build and test: `dotnet build SkyCD.Plugin.Feature.LicenseInventory.slnx -c Release` and `dotnet test SkyCD.Plugin.Feature.LicenseInventory.slnx -c Release --no-build`.
-
-The plugin and its package use the MIT license; see [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) for the bundled third-party component notices. The distribution includes the original SkyCD license notice.
