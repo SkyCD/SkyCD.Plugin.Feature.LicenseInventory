@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SkyCD.SDK.Collections;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.LicenseInventory.Import;
@@ -8,7 +9,7 @@ using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.LicenseInventory;
 
-public sealed class CatalogLicenseCollection(ICatalogService catalog) : IMenuPluginCapability
+public sealed class CatalogLicenseCollection(ICatalogCollection catalog) : IMenuPluginCapability
 {
     private const string CollectCommand = "license_inventory.collect_catalog_licenses";
 

@@ -1,4 +1,6 @@
 using SkyCD.SDK.Properties;
+using SkyCD.SDK.Collections;
+using SkyCD.SDK.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -38,10 +40,10 @@ public sealed class CatalogLicenseReaderTests
             ["Serial number"] = "serial-must-not-be-copied"
         };
         var catalog = new TestCatalog([
-            new CatalogRecord("account", "MAGIX", CatalogRecordKind.Folder) { SourceType = "magix.account" },
-            new CatalogRecord("product", "Example.exe", CatalogRecordKind.File) { ParentId = "account", Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties) },
-            new CatalogRecord("duplicate", "Another copy.exe", CatalogRecordKind.File) { ParentId = "account", Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties) },
-            new CatalogRecord("asset", "Manual.pdf", CatalogRecordKind.File)
+            new CatalogItem("account", "MAGIX", CatalogItemKind.Folder) { SourceType = "magix.account" },
+            new CatalogItem("product", "Example.exe", CatalogItemKind.File) { ParentId = "account", Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties) },
+            new CatalogItem("duplicate", "Another copy.exe", CatalogItemKind.File) { ParentId = "account", Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties) },
+            new CatalogItem("asset", "Manual.pdf", CatalogItemKind.File)
             {
                 ParentId = "account"
             }
@@ -55,27 +57,37 @@ public sealed class CatalogLicenseReaderTests
         Assert.DoesNotContain("serial-must-not-be-copied", System.IO.File.ReadAllText(workspace.GetPath("accounts.json")));
     }
 
-    private sealed class TestCatalog(CatalogRecord[] records) : ICatalogService, ICatalogRepository
+    private sealed class TestCatalog(CatalogItem[] records) : ICatalogCollection, ICatalog, ICatalogItemsCollection
     {
         public string Id => "test";
-        public ICatalogRepository GetCatalogRepository(string? catalogId = null) => this;
-        public ICatalogRepository CreateTemporaryCatalogRepository() => throw new NotSupportedException();
+        public ICatalog Active => this;
+        public ICatalog CreateTemporary() => throw new NotSupportedException();
+        public ICatalogItemsCollection Items => this;
+        public SkyCD.SDK.Properties.PropertiesCollection Properties { get; } = new();
+        public Task SaveAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        ICatalog? ICatalogQueryableCollection<ICatalog>.FindById(string id) => id == Id ? this : null;
+        Type IQueryable.ElementType => typeof(CatalogItem);
+        System.Linq.Expressions.Expression IQueryable.Expression => QueryDocuments().Expression;
+        IQueryProvider IQueryable.Provider => QueryDocuments().Provider;
+        IEnumerator<ICatalog> IEnumerable<ICatalog>.GetEnumerator() => ((IEnumerable<ICatalog>)new ICatalog[] { this }).GetEnumerator();
+        IEnumerator<CatalogItem> IEnumerable<CatalogItem>.GetEnumerator() => QueryDocuments().GetEnumerator();
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => QueryDocuments().GetEnumerator();
         public void Dispose() { }
 
         public string? OpenedCatalogPath => null;
 
-        public Task<CatalogRecord?> GetDocumentAsync(string id, CancellationToken cancellationToken = default) =>
+        public Task<CatalogItem?> GetDocumentAsync(string id, CancellationToken cancellationToken = default) =>
             Task.FromResult(records.SingleOrDefault(record => record.Id == id));
 
-        public IQueryable<CatalogRecord> QueryDocuments() => records.AsQueryable();
+        public IQueryable<CatalogItem> QueryDocuments() => records.AsQueryable();
 
-        public IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default) =>
+        public IAsyncEnumerable<CatalogItem> GetAll(CancellationToken cancellationToken = default) =>
             records.ToAsyncEnumerable();
 
-        public Task ReplaceDocumentsAsync(IAsyncEnumerable<CatalogRecord> documents,
+        public Task ReplaceAsync(IAsyncEnumerable<CatalogItem> documents,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task UpsertAsync(ICatalogMediaToken token, CatalogRecord record,
+        public Task UpsertAsync(ICatalogMediaToken token, CatalogItem record,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task DeleteAsync(ICatalogMediaToken token, string sourceRecordId,

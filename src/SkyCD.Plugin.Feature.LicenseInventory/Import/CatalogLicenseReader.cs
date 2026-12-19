@@ -1,4 +1,6 @@
 using SkyCD.SDK.Properties;
+using SkyCD.SDK.Collections;
+using SkyCD.SDK.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,24 +15,24 @@ namespace SkyCD.Plugin.Feature.LicenseInventory.Import;
 
 internal static class CatalogLicenseReader
 {
-    internal static async Task<int> CollectAsync(ICatalogService catalog, AccountStore store,
+    internal static async Task<int> CollectAsync(ICatalogCollection catalog, AccountStore store,
         CancellationToken cancellationToken = default)
     {
         var products = new Dictionary<string, LicenseRecord>(StringComparer.OrdinalIgnoreCase);
-        using var repository = catalog.GetCatalogRepository();
+        using var repository = catalog.Active;
         var accountProviders = new Dictionary<string, string?>(StringComparer.Ordinal);
-        await foreach (var record in repository.ReadDocumentsAsync(cancellationToken).WithCancellation(cancellationToken))
+        await foreach (var record in repository.Items.GetAll(cancellationToken).WithCancellation(cancellationToken))
         {
             var product = ReadText(record.Properties, KnownPropertyKeys.Title);
-            if (record.Kind != CatalogRecordKind.File || record.ParentId is not { } parentId || product is null)
+            if (record.Kind != CatalogItemKind.File || record.ParentId is not { } parentId || product is null)
             {
                 continue;
             }
 
             if (!accountProviders.TryGetValue(parentId, out var provider))
             {
-                var folder = await repository.GetDocumentAsync(parentId, cancellationToken);
-                provider = folder is { Kind: CatalogRecordKind.Folder, SourceType: { } sourceType } &&
+                var folder = await repository.Items.FindByIdAsync(parentId, cancellationToken);
+                provider = folder is { Kind: CatalogItemKind.Folder, SourceType: { } sourceType } &&
                     sourceType.EndsWith(".account", StringComparison.Ordinal)
                     ? sourceType[..^".account".Length] : null;
                 accountProviders.Add(parentId, provider);
