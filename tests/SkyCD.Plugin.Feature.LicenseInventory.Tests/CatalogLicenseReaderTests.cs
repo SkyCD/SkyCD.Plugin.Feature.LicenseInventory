@@ -59,13 +59,16 @@ public sealed class CatalogLicenseReaderTests
 
     private sealed class TestCatalog(CatalogItem[] records) : ICatalogCollection, ICatalog, ICatalogItemsCollection
     {
+        event EventHandler<ICatalog>? IQueryableCollection<ICatalog, string>.Changed { add { } remove { } }
+        event EventHandler<CatalogItem>? IQueryableCollection<CatalogItem, string>.Changed { add { } remove { } }
         public string Id => "test";
         public ICatalog Active => this;
         public ICatalog CreateTemporary() => throw new NotSupportedException();
         public ICatalogItemsCollection Items => this;
+
         public SkyCD.SDK.Properties.PropertiesCollection Properties { get; } = new();
         public Task SaveAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        ICatalog? ICatalogQueryableCollection<ICatalog>.FindById(string id) => id == Id ? this : null;
+        ICatalog? IQueryableCollection<ICatalog, string>.FindById(string id) => id == Id ? this : null;
         Type IQueryable.ElementType => typeof(CatalogItem);
         System.Linq.Expressions.Expression IQueryable.Expression => QueryDocuments().Expression;
         IQueryProvider IQueryable.Provider => QueryDocuments().Provider;
@@ -87,10 +90,6 @@ public sealed class CatalogLicenseReaderTests
         public Task ReplaceAsync(IAsyncEnumerable<CatalogItem> documents,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task UpsertAsync(ICatalogMediaToken token, CatalogItem record,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task DeleteAsync(ICatalogMediaToken token, string sourceRecordId,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 }
