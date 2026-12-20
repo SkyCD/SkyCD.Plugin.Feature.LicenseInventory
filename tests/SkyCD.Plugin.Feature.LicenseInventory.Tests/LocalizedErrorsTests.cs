@@ -65,7 +65,7 @@ public sealed class LocalizedErrorsTests
         _ = new LicenseInventoryTranslations(registry);
 
         var catalog = Assert.IsType<EmbeddedTranslationCatalog>(registry.Catalog);
-        Assert.Equivalent(new[] { "en", "lt" }, catalog.GetSupportedCultures());
+        Assert.Equivalent(new[] { "en", "lt" }, catalog.SupportedCultures);
         Assert.Contains("license_import_negative_seats_exception:", catalog.GetCatalog("en"));
         Assert.Contains("license_import_negative_seats_exception:", catalog.GetCatalog("lt"));
     }

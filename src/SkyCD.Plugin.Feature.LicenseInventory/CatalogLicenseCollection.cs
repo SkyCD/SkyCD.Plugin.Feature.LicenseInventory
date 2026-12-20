@@ -13,7 +13,7 @@ public sealed class CatalogLicenseCollection(ICatalogCollection catalog) : IMenu
 {
     private const string CollectCommand = "license_inventory.collect_catalog_licenses";
 
-    public IReadOnlyCollection<MenuContribution> GetMenuContributions() =>
+    public IReadOnlyCollection<MenuContribution> MenuContributions =>
         [new(CollectCommand, "Collect licenses from catalog", "Tools")];
 
     public async Task ExecuteMenuCommandAsync(string commandId, MenuCommandContext context,
