@@ -49,7 +49,7 @@ public sealed class CatalogLicenseReaderTests
             }
         ]);
 
-        Assert.Equal(1, await CatalogLicenseReader.CollectAsync(catalog, store));
+        Assert.Equal(1, await CatalogLicenseReader.CollectAsync(catalog.Active, store));
         var license = Assert.Single(store.Load().Licenses);
         Assert.Equal("Example", license.Product);
         Assert.Equal(3, license.Seats);

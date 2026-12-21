@@ -15,11 +15,10 @@ namespace SkyCD.Plugin.Feature.LicenseInventory.Import;
 
 internal static class CatalogLicenseReader
 {
-    internal static async Task<int> CollectAsync(ICatalogCollection catalog, AccountStore store,
+    internal static async Task<int> CollectAsync(ICatalog repository, AccountStore store,
         CancellationToken cancellationToken = default)
     {
         var products = new Dictionary<string, LicenseRecord>(StringComparer.OrdinalIgnoreCase);
-        using var repository = catalog.Active;
         var accountProviders = new Dictionary<string, string?>(StringComparer.Ordinal);
         await foreach (var record in repository.Items.GetAll(cancellationToken).WithCancellation(cancellationToken))
         {

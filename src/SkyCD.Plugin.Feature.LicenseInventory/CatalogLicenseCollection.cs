@@ -1,3 +1,5 @@
+using System.Linq;
+using SkyCD.SDK.Models;
 using System.Collections.Generic;
 using SkyCD.SDK.Collections;
 using System.Threading;
@@ -9,24 +11,18 @@ using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.LicenseInventory;
 
-public sealed class CatalogLicenseCollection(ICatalogCollection catalog) : IMenuPluginCapability
+public sealed class CatalogLicenseCollection(IHostCommandApi? hostApi = null) : IMenuPluginCapability
 {
     private const string CollectCommand = "license_inventory.collect_catalog_licenses";
 
-    public IReadOnlyCollection<MenuContribution> MenuContributions =>
-        [new(CollectCommand, "Collect licenses from catalog", "Tools")];
+    public IReadOnlyCollection<IPositionedMenuItem> MenuContributions =>
+        [new PluginMenuItem(CollectCommand, "Collect licenses from catalog", "Tools") { Run = (catalog, _, token) => CollectAsync(catalog, token) }];
 
-    public async Task ExecuteMenuCommandAsync(string commandId, MenuCommandContext context,
-        CancellationToken cancellationToken = default)
+    private async Task CollectAsync(ICatalog catalog, CancellationToken cancellationToken)
     {
-        if (commandId != CollectCommand)
-        {
-            return;
-        }
-
         var count = await CatalogLicenseReader.CollectAsync(catalog, new AccountStore(AccountStore.DefaultPath()),
             cancellationToken);
-        if (context.HostApi is { } host)
+        if (hostApi is { } host)
         {
             await host.NotifyAsync(count == 0 ? "No license records found in the catalog."
                 : $"Collected {count} license records from the catalog.", cancellationToken);
