@@ -1,6 +1,7 @@
-using SkyCD.SDK.Properties;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog.Properties;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
+using SkyCD.SDK.Database.Collections;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,8 +10,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.LicenseInventory.Import;
 using SkyCD.Plugin.Feature.LicenseInventory.Models;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Services;
+
+
 using SkyCD.TestSupport;
 using Xunit;
 
@@ -41,8 +42,8 @@ public sealed class CatalogLicenseReaderTests
         };
         var catalog = new TestCatalog([
             new CatalogItem("account", "MAGIX", CatalogItemKind.Folder) { SourceType = "magix.account" },
-            new CatalogItem("product", "Example.exe", CatalogItemKind.File) { ParentId = "account", Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties) },
-            new CatalogItem("duplicate", "Another copy.exe", CatalogItemKind.File) { ParentId = "account", Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties) },
+            new CatalogItem("product", "Example.exe", CatalogItemKind.File) { ParentId = "account", Properties = new SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection(properties) },
+            new CatalogItem("duplicate", "Another copy.exe", CatalogItemKind.File) { ParentId = "account", Properties = new SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection(properties) },
             new CatalogItem("asset", "Manual.pdf", CatalogItemKind.File)
             {
                 ParentId = "account"
@@ -66,7 +67,7 @@ public sealed class CatalogLicenseReaderTests
         public ICatalog CreateTemporary() => throw new NotSupportedException();
         public ICatalogItemsCollection Items => this;
 
-        public SkyCD.SDK.Properties.PropertiesCollection Properties { get; } = new();
+        public SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection Properties { get; } = new();
         public Task SaveAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
         ICatalog? IQueryableCollection<ICatalog, string>.FindById(string id) => id == Id ? this : null;
         Type IQueryable.ElementType => typeof(CatalogItem);

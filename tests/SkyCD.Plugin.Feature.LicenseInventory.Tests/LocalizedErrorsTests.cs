@@ -1,4 +1,4 @@
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Localization;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.LicenseInventory.Import;
 using SkyCD.Plugin.Feature.LicenseInventory.Models;
 using SkyCD.TestSupport;
-using SkyCD.SDK.Localization;
 using Xunit;
 
 namespace SkyCD.Plugin.Feature.LicenseInventory.Tests;
@@ -76,7 +75,7 @@ public sealed class LocalizedErrorsTests
 
         public void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Catalog = catalog;
 
-        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Capabilities.AutoTranslation.ConfiguredAutomaticTranslator>
+        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Localization.AutomaticTranslation.ConfiguredAutomaticTranslator>
             ConfiguredAutomaticTranslators => [];
 
         public System.Threading.Tasks.Task<string> DoAutomaticTranslatationAsync(string serviceId, string text,
@@ -106,7 +105,7 @@ public sealed class LocalizedErrorsTests
 
         public void RegisterCatalog(SkyCD.SDK.Localization.EmbeddedTranslationCatalog catalog) { }
 
-        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Capabilities.AutoTranslation.ConfiguredAutomaticTranslator>
+        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Localization.AutomaticTranslation.ConfiguredAutomaticTranslator>
             ConfiguredAutomaticTranslators => [];
 
         public System.Threading.Tasks.Task<string> DoAutomaticTranslatationAsync(string serviceId, string text,

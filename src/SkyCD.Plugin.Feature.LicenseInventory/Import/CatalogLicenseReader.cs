@@ -1,6 +1,7 @@
-using SkyCD.SDK.Properties;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog.Properties;
+
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,8 +9,8 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.LicenseInventory.Models;
-using SkyCD.SDK.Services;
-using SkyCD.SDK.Capabilities.Catalog;
+
+
 
 namespace SkyCD.Plugin.Feature.LicenseInventory.Import;
 

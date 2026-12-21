@@ -1,17 +1,18 @@
+using SkyCD.SDK.UI;
 using System.Linq;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog;
 using System.Collections.Generic;
-using SkyCD.SDK.Collections;
+
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.LicenseInventory.Import;
 using SkyCD.Plugin.Feature.LicenseInventory.Models;
-using SkyCD.SDK.Capabilities.Menu;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.UI.Menu;
+
 
 namespace SkyCD.Plugin.Feature.LicenseInventory;
 
-public sealed class CatalogLicenseCollection(IHostCommandApi? hostApi = null) : IMenuPluginCapability
+public sealed class CatalogLicenseCollection(IUserInterfaceService? hostApi = null) : IMenuPluginCapability
 {
     private const string CollectCommand = "license_inventory.collect_catalog_licenses";
 

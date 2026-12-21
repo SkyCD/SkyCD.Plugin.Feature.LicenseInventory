@@ -1,15 +1,14 @@
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Localization;
 using System;
 using System.Threading.Tasks;
 using CommandDotNet;
-using SkyCD.SDK.Capabilities.Cli;
-using SkyCD.SDK.Localization;
+using SkyCD.SDK.Console;
 using SkyCD.Plugin.Feature.LicenseInventory.Import;
 
 namespace SkyCD.Plugin.Feature.LicenseInventory;
 
 [Command("sync", Description = LicenseInventoryTranslations.CatalogNamespace + ".message.cli_help.sync")]
-public sealed class AccountsSyncCommand(ITranslationService translations) : ICliPluginCapability, ISupportsJsonOutput
+public sealed class AccountsSyncCommand(ITranslationService translations) : IConsolePluginCapability, IConsoleCommandJsonOutput
 {
     public bool JsonOutput { get; set; }
 
@@ -34,7 +33,7 @@ public sealed class AccountsSyncCommand(ITranslationService translations) : ICli
 /// Plugin-defined <c>list</c> commands: <c>list licenses</c> and <c>list subscriptions</c>.
 /// </summary>
 [Command("list", Description = LicenseInventoryTranslations.CatalogNamespace + ".message.cli_help.list")]
-public sealed class AccountsListCommand(ITranslationService translations) : ICliPluginCapability, ISupportsJsonOutput
+public sealed class AccountsListCommand(ITranslationService translations) : IConsolePluginCapability, IConsoleCommandJsonOutput
 {
     [Subcommand] public LicensesListCommand Licenses { get; } = new(translations);
     [Subcommand] public SubscriptionsListCommand Subscriptions { get; } = new(translations);
@@ -46,7 +45,7 @@ public sealed class AccountsListCommand(ITranslationService translations) : ICli
 /// Lists license records in human or JSON form.
 /// </summary>
 [Command("licenses", Description = LicenseInventoryTranslations.CatalogNamespace + ".message.cli_help.licenses")]
-public sealed class LicensesListCommand(ITranslationService translations) : ICliPluginCapability, ISupportsJsonOutput
+public sealed class LicensesListCommand(ITranslationService translations) : IConsolePluginCapability, IConsoleCommandJsonOutput
 {
     public bool JsonOutput { get; set; }
 
@@ -61,7 +60,7 @@ public sealed class LicensesListCommand(ITranslationService translations) : ICli
 /// Lists subscription records in human or JSON form.
 /// </summary>
 [Command("subscriptions", Description = LicenseInventoryTranslations.CatalogNamespace + ".message.cli_help.subscriptions")]
-public sealed class SubscriptionsListCommand(ITranslationService translations) : ICliPluginCapability, ISupportsJsonOutput
+public sealed class SubscriptionsListCommand(ITranslationService translations) : IConsolePluginCapability, IConsoleCommandJsonOutput
 {
     public bool JsonOutput { get; set; }
 
@@ -76,7 +75,7 @@ public sealed class SubscriptionsListCommand(ITranslationService translations) :
 /// Plugin-defined <c>export</c> commands: <c>export inventory</c>.
 /// </summary>
 [Command("export", Description = LicenseInventoryTranslations.CatalogNamespace + ".message.cli_help.export")]
-public sealed class AccountsExportCommand(ITranslationService translations) : ICliPluginCapability
+public sealed class AccountsExportCommand(ITranslationService translations) : IConsolePluginCapability
 {
     [Subcommand] public InventoryExportCommand Inventory { get; } = new(translations);
 }
@@ -85,7 +84,7 @@ public sealed class AccountsExportCommand(ITranslationService translations) : IC
 /// Exports the full ownership inventory as JSON to standard output or a file.
 /// </summary>
 [Command("inventory", Description = LicenseInventoryTranslations.CatalogNamespace + ".message.cli_help.inventory")]
-public sealed class InventoryExportCommand(ITranslationService translations) : ICliPluginCapability
+public sealed class InventoryExportCommand(ITranslationService translations) : IConsolePluginCapability
 {
     [DefaultCommand]
     public Task<int> Execute(

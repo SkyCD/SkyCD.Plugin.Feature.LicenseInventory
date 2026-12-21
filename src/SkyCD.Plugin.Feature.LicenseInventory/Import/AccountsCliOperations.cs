@@ -1,4 +1,4 @@
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Localization;
 using SkyCD.Plugin.Feature.LicenseInventory.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -6,7 +6,6 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-using SkyCD.SDK.Localization;
 using SkyCD.Plugin.Feature.LicenseInventory.Models;
 
 namespace SkyCD.Plugin.Feature.LicenseInventory.Import;
